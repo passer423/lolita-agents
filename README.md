@@ -402,4 +402,5 @@ curl http://127.0.0.1:8787/api/health
 术语图按请求在内存构建，商品查询采用结构化过滤。当前不从商品标题推断图案、风格或跨版本同款关系。
 
 [KG-003 实体与关系规范 1.1](docs/kg-schema.md) 记录内部键、旧字段映射、多关系写法、来源要求与可运行样例。
+[KG-004 图谱存储与恢复](docs/kg-storage.md) 说明独立 SQLite 库的整批发布、快照读取和回滚步骤。当前在线检索仍使用内存图。
 [KG-002 四类受控词表](content/ontology/README.md) 列出标准 ID、来源和待消歧名称。运行 `python -m app.agent.ontology` 可校验数据并查看分类计数及冲突清单。

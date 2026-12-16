@@ -283,6 +283,11 @@ class AppSettings(BaseSettings):
         return self.data_dir / "app.db"
 
     @property
+    def graph_db_path(self) -> Path:
+        """可独立重建的公共图谱，目录由图谱初始化时创建。"""
+        return self.data_dir / "knowledge" / "graph.db"
+
+    @property
     def lolibrary_dir(self) -> Path:
         """Lolibrary 档案缓存的家（第三方档案，不进 git、可重建）。"""
         return self.data_dir / "lolibrary"
