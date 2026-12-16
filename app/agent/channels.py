@@ -35,6 +35,7 @@ import json
 import logging
 import re
 import threading
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -119,6 +120,13 @@ _DEFINITION_MARKERS = (
     "是什么", "什么意思", "区别", "定义", "含义", "指什么", "代表什么",
     "差在哪", "叫什么",
 )
+_TERM_DEFINITION_QUESTION = re.compile(
+    r"\s*(?:请问\s*[,，]?\s*)?(?:"
+    r"什么是\s*(?P<prefix>.+?)|"
+    r"(?P<suffix>.+?)\s*(?:的(?:定义|含义|意思)是什么|是什么意思|是什么|"
+    r"什么意思|是啥|指什么|代表什么)"
+    r")(?:\s*[呢呀])?[\s?。!]*"
+)
 
 # 档案（lolibrary）只回答「这条裙子是什么 / 哪年出的 / 原价多少」。下面这些问法
 # 要的是洗护、尺码、判断方法或名词解释——品牌档案一条都答不了，却会因为命中
@@ -133,18 +141,33 @@ INTENT_OPERATIONAL = "operational"
 INTENT_DEFINITION = "definition"
 
 
-def question_intent(question: str) -> str:
+def _is_term_definition(question: str, settings: AppSettings | None) -> bool:
+    normalized = unicodedata.normalize("NFKC", question).lower()
+    parsed = _TERM_DEFINITION_QUESTION.fullmatch(normalized)
+    if parsed is None:
+        return False
+    subject = (parsed["prefix"] or parsed["suffix"]).strip().strip('「」『』“”"').strip()
+    matches = terms.match_terms(subject, settings)
+    return (
+        len(matches) == 1
+        and matches[0].start == 0
+        and matches[0].end == len(subject)
+        and bool(matches[0].term.kb_ref)
+    )
+
+
+def question_intent(question: str, settings: AppSettings | None = None) -> str:
     """问题意图（operational / definition / 空）。
 
-    两者都命中时按 operational：二手/求助类问题即使夹着「是什么意思」，
-    用户真正要的也是社群里的处理办法，名词解释只是附带。
+    纯词条定义优先。其余兼有交易、求助标记的问句沿用操作型优先级。
     """
     text = question or ""
-    if any(marker in text for marker in _OPERATIONAL_MARKERS):
-        return INTENT_OPERATIONAL
-    if any(marker in text for marker in _DEFINITION_MARKERS):
+    operational = any(marker in text for marker in _OPERATIONAL_MARKERS)
+    if not operational and any(marker in text for marker in _DEFINITION_MARKERS):
         return INTENT_DEFINITION
-    return ""
+    if _is_term_definition(text, settings):
+        return INTENT_DEFINITION
+    return INTENT_OPERATIONAL if operational else ""
 
 
 # 洗护/安全类：答案常埋在长帖后半段，且答错会伤衣服——两种情况都需要更完整的
@@ -164,7 +187,7 @@ def evidence_text_limit(question: str, settings: AppSettings) -> int:
     """按问题类型选单条证据的正文窗口。"""
     text = question or ""
     long_window = (
-        question_intent(text) == INTENT_DEFINITION
+        question_intent(text, settings) == INTENT_DEFINITION
         or any(marker in text for marker in CARE_MARKERS)
         or any(marker in text for marker in _CONFIG_WORDS)
     )
@@ -273,7 +296,7 @@ def _search_own(text: str, ctx: RecallContext, *, gate_text: str = "") -> list[d
     丢掉，再继续尝试下一个写法；这样「问 A 命中 B 词条」不会被当成结果返回。
     """
     gate_text = gate_text or text
-    definition = question_intent(gate_text) == INTENT_DEFINITION
+    definition = question_intent(gate_text, ctx.settings) == INTENT_DEFINITION
     if definition and not terms.matched_terms(text, ctx.settings):
         # 规划器可能把问题压短到不含术语；这时以原问题为准做规范改写与门禁。
         text = gate_text
@@ -1238,7 +1261,7 @@ def recall(channel: str, question: str, ctx: RecallContext | None = None, *, que
 
     # 意图是**问题级**属性，但合并层（``graph._normalize``）只拿到证据列表，
     # 拿不到问题。打在每条证据上，评测复用同一个合并函数时权重才不会丢。
-    intent = question_intent(question)
+    intent = question_intent(question, ctx.settings)
     if intent and items:
         return [{**item, "intent": intent} for item in items]
     return items

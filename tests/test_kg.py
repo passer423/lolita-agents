@@ -22,13 +22,12 @@ def entry(key, **fields):
 
 
 def test_shared_ref_keeps_both_nodes():
-    dictionary = terms.load_terms()
-    assert len(dictionary) == 38
     graph = knowledge.neighborhood("JSK 和 OP", settings, 0)
     assert [(n["id"], n["ref"]) for n in graph["nodes"]] == [
         ("jsk", "term-jsk-op#0"),
         ("op", "term-jsk-op#0"),
     ]
+    assert all(node["text"] for node in graph["nodes"])
     assert set(graph["nodes"][0]) == {"id", "name", "ref", "text", "depth"}
 
 

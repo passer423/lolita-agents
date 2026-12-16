@@ -42,11 +42,17 @@ def test_motifs_use_glossary_translations(vocab):
                 assert (name, row.en.lower()) in pairs
 
 
-def test_term_links_keep_original_references_and_count(vocab):
+def test_term_links_keep_original_references_and_entity_kinds(vocab):
     dictionary = {term.key: term for term in terms.load_terms()}
-    assert len(dictionary) == 38
     assert dictionary.keys().isdisjoint(vocab.entities)
-    assert len(vocab.edges) == 7
+    assert dictionary and all(key.startswith("term:") for key in dictionary)
+    linked = {
+        (kg.entity_key("term", row.term_id), key)
+        for key, row in vocab.concepts.items()
+        if row.term_id
+    }
+    assert len(vocab.edges) == len(linked)
+    assert {(edge.source, edge.target) for edge in vocab.edges} == linked
     for edge in vocab.edges:
         kg.validate_edge(edge, dictionary.keys() | vocab.entities.keys())
         term = dictionary[edge.source]

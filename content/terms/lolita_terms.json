@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "note": "Lolita 术语词典：用于归一、扩展、术语门禁和关系查询，不承载规范答案。规范定义仍以 content/kb 为准，kb_ref 指向对应词条。",
   "terms": [
     {
@@ -183,6 +183,500 @@
     {"id": "first", "term": "初贩", "match": ["初贩", "首贩", "初回販売"], "aliases": ["首贩", "初回販売"], "kb_ref": "term-first#0", "relations": {"zaifan": "对比"}},
     {"id": "preorder", "term": "预约贩售", "match": ["预约贩售", "预售", "Preorder"], "aliases": ["预售", "Preorder"], "kb_ref": "term-preorder#0", "relations": {"yuding": "相关", "stock": "对比"}},
     {"id": "stock", "term": "现货贩售", "match": ["现货贩售", "现货发售"], "aliases": ["现货发售"], "kb_ref": "term-stock#0", "relations": {"preorder": "对比"}},
-    {"id": "restock", "term": "补货", "match": ["补货", "Restock"], "aliases": ["Restock"], "kb_ref": "term-restock#0", "relations": {"zaifan": "易混淆"}}
+    {"id": "restock", "term": "补货", "match": ["补货", "Restock"], "aliases": ["Restock"], "kb_ref": "term-restock#0", "relations": {"zaifan": "易混淆"}},
+    {
+      "id": "cutsew",
+      "term": "针织上衣",
+      "match": ["针织上衣", "Cutsew", "カットソー"],
+      "aliases": ["Cutsew", "カットソー"],
+      "kb_ref": "term-cutsew#0",
+      "relations": {"blouse": "对比"}
+    },
+    {
+      "id": "bolero",
+      "term": "短款披搭外套",
+      "match": ["短款披搭外套", "Bolero", "ボレロ"],
+      "aliases": ["Bolero", "ボレロ"],
+      "kb_ref": "term-bolero#0",
+      "relations": {"cardigan": "对比", "op": "搭配"}
+    },
+    {
+      "id": "cardigan",
+      "term": "针织开衫",
+      "match": ["针织开衫", "Cardigan", "カーディガン"],
+      "aliases": ["Cardigan", "カーディガン"],
+      "kb_ref": "term-cardigan#0",
+      "relations": {"jsk": "搭配"}
+    },
+    {
+      "id": "cape",
+      "term": "披风",
+      "match": ["披风", "Cape", "ケープ"],
+      "aliases": ["Cape", "ケープ"],
+      "kb_ref": "term-cape#0",
+      "relations": {"capelet": "易混淆"}
+    },
+    {
+      "id": "capelet",
+      "term": "肩部短披片",
+      "match": ["肩部短披片", "Capelet"],
+      "aliases": ["Capelet"],
+      "kb_ref": "term-capelet#0",
+      "relations": {"cape": "参见"}
+    },
+    {
+      "id": "vest",
+      "term": "马甲",
+      "match": ["马甲", "Vest"],
+      "aliases": ["Vest"],
+      "kb_ref": "term-vest#0",
+      "relations": {"blouse": "搭配"}
+    },
+    {
+      "id": "salopette",
+      "term": "背带装",
+      "match": ["背带装", "Salopette", "サロペット"],
+      "aliases": ["Salopette", "サロペット"],
+      "kb_ref": "term-salopette#0",
+      "relations": {"jsk": "易混淆"}
+    },
+    {
+      "id": "underskirt",
+      "term": "内搭衬裙",
+      "match": ["内搭衬裙", "Underskirt", "アンダースカート"],
+      "aliases": ["Underskirt", "アンダースカート"],
+      "kb_ref": "term-underskirt#0",
+      "relations": {"petticoat": "易混淆", "overskirt": "对比"}
+    },
+    {
+      "id": "overskirt",
+      "term": "外搭罩裙",
+      "match": ["外搭罩裙", "Overskirt", "オーバースカート"],
+      "aliases": ["Overskirt", "オーバースカート"],
+      "kb_ref": "term-overskirt#0",
+      "relations": {"underskirt": "对比"}
+    },
+    {
+      "id": "apron",
+      "term": "围裙",
+      "match": ["围裙", "Apron", "エプロン"],
+      "aliases": ["Apron", "エプロン"],
+      "kb_ref": "term-apron#0",
+      "relations": {"overskirt": "易混淆"}
+    },
+    {
+      "id": "wrist-cuffs",
+      "term": "腕饰",
+      "match": ["腕饰", "Wrist Cuffs"],
+      "aliases": ["Wrist Cuffs"],
+      "kb_ref": "term-wrist-cuffs#0",
+      "relations": {"op": "搭配"}
+    },
+    {
+      "id": "rectangle-headdress",
+      "term": "长方形头饰",
+      "match": ["长方形头饰", "Rectangle Headdress"],
+      "aliases": ["Rectangle Headdress"],
+      "kb_ref": "term-rectangle-headdress#0",
+      "relations": {"kc": "易混淆", "bonnet": "对比"}
+    },
+    {
+      "id": "parasol",
+      "term": "阳伞",
+      "match": ["阳伞", "Parasol", "日傘"],
+      "aliases": ["Parasol", "日傘"],
+      "kb_ref": "term-parasol#0"
+    },
+    {
+      "id": "beret",
+      "term": "贝雷帽",
+      "match": ["贝雷帽", "Beret", "ベレー帽"],
+      "aliases": ["Beret", "ベレー帽"],
+      "kb_ref": "term-beret#0",
+      "relations": {"bonnet": "对比"}
+    },
+    {
+      "id": "tights",
+      "term": "连裤袜",
+      "match": ["连裤袜", "Tights", "タイツ"],
+      "aliases": ["Tights", "タイツ"],
+      "kb_ref": "term-tights#0",
+      "relations": {"otk": "对比"}
+    },
+    {
+      "id": "mary-jane",
+      "term": "玛丽珍鞋",
+      "match": ["玛丽珍鞋", "Mary Jane shoes"],
+      "aliases": ["Mary Jane shoes"],
+      "kb_ref": "term-mary-jane#0",
+      "relations": {"tea-party-shoes": "易混淆"}
+    },
+    {
+      "id": "tea-party-shoes",
+      "term": "茶会鞋",
+      "match": ["茶会鞋", "Tea Party Shoes"],
+      "aliases": ["Tea Party Shoes"],
+      "kb_ref": "term-tea-party-shoes#0",
+      "relations": {"mary-jane": "参见"}
+    },
+    {
+      "id": "hair-comb",
+      "term": "插梳头饰",
+      "match": ["插梳头饰", "Hair Comb", "ヘアコーム"],
+      "aliases": ["Hair Comb", "ヘアコーム"],
+      "kb_ref": "term-hair-comb#0",
+      "relations": {"hair-clip": "对比"}
+    },
+    {
+      "id": "brooch",
+      "term": "胸针",
+      "match": ["胸针", "Brooch", "ブローチ"],
+      "aliases": ["Brooch", "ブローチ"],
+      "kb_ref": "term-brooch#0",
+      "relations": {"hair-clip": "易混淆"}
+    },
+    {
+      "id": "veil",
+      "term": "头纱",
+      "match": ["头纱", "Veil", "ベール"],
+      "aliases": ["Veil", "ベール"],
+      "kb_ref": "term-veil#0",
+      "relations": {"kc": "搭配"}
+    },
+    {
+      "id": "hair-clip",
+      "term": "发夹",
+      "match": ["发夹", "Hair Clip", "ヘアクリップ"],
+      "aliases": ["Hair Clip", "ヘアクリップ"],
+      "kb_ref": "term-hair-clip#0",
+      "relations": {"hair-comb": "对比"}
+    },
+    {
+      "id": "high-waist",
+      "term": "高腰线",
+      "match": ["高腰线", "High Waistline", "ハイウエスト"],
+      "aliases": ["High Waistline", "ハイウエスト"],
+      "kb_ref": "term-high-waist#0",
+      "relations": {"natural-waistline": "对比", "empire-waist": "类型"}
+    },
+    {
+      "id": "natural-waistline",
+      "term": "自然腰线",
+      "match": ["自然腰线", "Natural Waistline"],
+      "aliases": ["Natural Waistline"],
+      "kb_ref": "term-natural-waistline#0",
+      "relations": {"dropped-waist": "对比"}
+    },
+    {
+      "id": "dropped-waist",
+      "term": "低腰线",
+      "match": ["低腰线", "Dropped Waistline"],
+      "aliases": ["Dropped Waistline"],
+      "kb_ref": "term-dropped-waist#0",
+      "relations": {"high-waist": "对比"}
+    },
+    {
+      "id": "empire-waist",
+      "term": "胸下腰线",
+      "match": ["胸下腰线", "Empire Waist"],
+      "aliases": ["Empire Waist"],
+      "kb_ref": "term-empire-waist#0",
+      "relations": {"high-waist": "属于"}
+    },
+    {
+      "id": "tiered-skirt",
+      "term": "分层拼接裙",
+      "match": ["分层拼接裙", "Tiered Skirt"],
+      "aliases": ["Tiered Skirt"],
+      "kb_ref": "term-tiered-skirt#0",
+      "relations": {"ruffle": "易混淆", "sk": "参见"}
+    },
+    {
+      "id": "pleat",
+      "term": "压褶",
+      "match": ["压褶", "Pleat", "プリーツ"],
+      "aliases": ["Pleat", "プリーツ"],
+      "kb_ref": "term-pleat#0",
+      "relations": {"gathering": "对比"}
+    },
+    {
+      "id": "pintuck",
+      "term": "细裥",
+      "match": ["细裥", "Pintuck", "ピンタック"],
+      "aliases": ["Pintuck", "ピンタック"],
+      "kb_ref": "term-pintuck#0",
+      "relations": {"pleat": "参见", "printing": "易混淆"}
+    },
+    {
+      "id": "gathering",
+      "term": "抽褶",
+      "match": ["抽褶", "Gathering"],
+      "aliases": ["Gathering"],
+      "kb_ref": "term-gathering#0",
+      "relations": {"shirring": "易混淆", "ruffle": "相关"}
+    },
+    {
+      "id": "lining",
+      "term": "里布",
+      "match": ["里布", "Lining", "裏地"],
+      "aliases": ["Lining", "裏地"],
+      "kb_ref": "term-lining#0",
+      "relations": {"facing": "对比", "underskirt": "易混淆"}
+    },
+    {
+      "id": "facing",
+      "term": "贴边",
+      "match": ["贴边", "Facing"],
+      "aliases": ["Facing"],
+      "kb_ref": "term-facing#0",
+      "relations": {"lining": "对比"}
+    },
+    {
+      "id": "boning",
+      "term": "支撑骨条",
+      "match": ["支撑骨条", "Boning", "ボーン"],
+      "aliases": ["Boning", "ボーン"],
+      "kb_ref": "term-boning#0",
+      "relations": {"lacing": "易混淆"}
+    },
+    {
+      "id": "detachable-sleeves",
+      "term": "可拆袖",
+      "match": ["可拆袖", "Detachable Sleeves"],
+      "aliases": ["Detachable Sleeves"],
+      "kb_ref": "term-detachable-sleeves#0",
+      "relations": {"blouse": "相关"}
+    },
+    {
+      "id": "removable-collar",
+      "term": "可拆领",
+      "match": ["可拆领", "Removable Collar"],
+      "aliases": ["Removable Collar"],
+      "kb_ref": "term-removable-collar#0",
+      "relations": {"peter-pan-collar": "相关"}
+    },
+    {
+      "id": "detachable-bow",
+      "term": "可拆蝴蝶结",
+      "match": ["可拆蝴蝶结", "Detachable Bow"],
+      "aliases": ["Detachable Bow"],
+      "kb_ref": "term-detachable-bow#0",
+      "relations": {"waistties": "易混淆", "brooch": "相关"}
+    },
+    {
+      "id": "zipper",
+      "term": "拉链",
+      "match": ["拉链", "Zipper", "ファスナー"],
+      "aliases": ["Zipper", "ファスナー"],
+      "kb_ref": "term-zipper#0",
+      "relations": {"shirring": "相关"}
+    },
+    {
+      "id": "peter-pan-collar",
+      "term": "彼得潘领",
+      "match": ["彼得潘领", "Peter Pan Collar"],
+      "aliases": ["Peter Pan Collar"],
+      "kb_ref": "term-peter-pan-collar#0",
+      "relations": {"square-neck": "对比"}
+    },
+    {
+      "id": "square-neck",
+      "term": "方领口",
+      "match": ["方领口", "Square Neck"],
+      "aliases": ["Square Neck"],
+      "kb_ref": "term-square-neck#0",
+      "relations": {"peter-pan-collar": "对比"}
+    },
+    {
+      "id": "sailor-collar",
+      "term": "水手领",
+      "match": ["水手领", "Sailor Collar", "セーラーカラー"],
+      "aliases": ["Sailor Collar", "セーラーカラー"],
+      "kb_ref": "term-sailor-collar#0",
+      "relations": {"peter-pan-collar": "对比"}
+    },
+    {
+      "id": "puff-sleeve",
+      "term": "泡泡袖",
+      "match": ["泡泡袖", "Puff Sleeve", "パフスリーブ"],
+      "aliases": ["Puff Sleeve", "パフスリーブ"],
+      "kb_ref": "term-puff-sleeve#0",
+      "relations": {"princess-sleeve": "对比"}
+    },
+    {
+      "id": "princess-sleeve",
+      "term": "姬袖",
+      "match": ["姬袖", "姫袖"],
+      "aliases": ["姫袖"],
+      "kb_ref": "term-princess-sleeve#0",
+      "relations": {"puff-sleeve": "对比"}
+    },
+    {
+      "id": "applique",
+      "term": "贴布绣",
+      "match": ["贴布绣", "Appliqué", "Applique"],
+      "aliases": ["Appliqué", "Applique"],
+      "kb_ref": "term-applique#0",
+      "relations": {"embroidery": "易混淆", "printing": "对比"}
+    },
+    {
+      "id": "bust-measurement",
+      "term": "胸围",
+      "match": ["胸围", "Bust", "バスト"],
+      "aliases": ["Bust", "バスト"],
+      "kb_ref": "term-bust-measurement#0",
+      "relations": {"garment-measurement": "参见", "body-measurement": "参见"}
+    },
+    {
+      "id": "waist-measurement",
+      "term": "腰围",
+      "match": ["腰围", "Waist", "ウエスト"],
+      "aliases": ["Waist", "ウエスト"],
+      "kb_ref": "term-waist-measurement#0",
+      "relations": {"natural-waistline": "相关", "garment-measurement": "参见"}
+    },
+    {
+      "id": "hip-measurement",
+      "term": "臀围",
+      "match": ["臀围", "Hip measurement", "ヒップ"],
+      "aliases": ["Hip measurement", "ヒップ"],
+      "kb_ref": "term-hip-measurement#0",
+      "relations": {"waist-measurement": "对比"}
+    },
+    {
+      "id": "shoulder-width",
+      "term": "肩宽",
+      "match": ["肩宽", "Shoulder Width", "肩幅"],
+      "aliases": ["Shoulder Width", "肩幅"],
+      "kb_ref": "term-shoulder-width#0",
+      "relations": {"sleeve-length": "对比"}
+    },
+    {
+      "id": "sleeve-length",
+      "term": "袖长",
+      "match": ["袖长", "Sleeve Length", "袖丈"],
+      "aliases": ["Sleeve Length", "袖丈"],
+      "kb_ref": "term-sleeve-length#0",
+      "relations": {"shoulder-width": "相关"}
+    },
+    {
+      "id": "cuff-circumference",
+      "term": "袖口围",
+      "match": ["袖口围"],
+      "aliases": [],
+      "kb_ref": "term-cuff-circumference#0",
+      "relations": {"sleeve-length": "对比"}
+    },
+    {
+      "id": "dress-length",
+      "term": "裙衣总长",
+      "match": ["裙衣总长", "Dress Length", "着丈"],
+      "aliases": ["Dress Length", "着丈"],
+      "kb_ref": "term-dress-length#0",
+      "relations": {"sleeve-length": "对比"}
+    },
+    {
+      "id": "flat-measurements",
+      "term": "平铺测量",
+      "match": ["平铺测量", "平置き採寸"],
+      "aliases": ["平置き採寸"],
+      "kb_ref": "term-flat-measurements#0",
+      "relations": {"garment-measurement": "相关"}
+    },
+    {
+      "id": "garment-measurement",
+      "term": "成衣尺寸",
+      "match": ["成衣尺寸", "Garment measurements", "仕上がり寸法"],
+      "aliases": ["Garment measurements", "仕上がり寸法"],
+      "kb_ref": "term-garment-measurement#0",
+      "relations": {"body-measurement": "对比", "wearing-ease": "相关"}
+    },
+    {
+      "id": "body-measurement",
+      "term": "人体净尺寸",
+      "match": ["人体净尺寸", "Body measurements", "ヌード寸法"],
+      "aliases": ["Body measurements", "ヌード寸法"],
+      "kb_ref": "term-body-measurement#0",
+      "relations": {"garment-measurement": "对比"}
+    },
+    {
+      "id": "wearing-ease",
+      "term": "穿着松量",
+      "match": ["穿着松量", "Wearing Ease"],
+      "aliases": ["Wearing Ease"],
+      "kb_ref": "term-wearing-ease#0",
+      "relations": {"garment-measurement": "相关", "body-measurement": "相关"}
+    },
+    {
+      "id": "stretch-range",
+      "term": "松紧伸缩范围",
+      "match": ["松紧伸缩范围", "伸缩范围"],
+      "aliases": ["伸缩范围"],
+      "kb_ref": "term-stretch-range#0",
+      "relations": {"shirring": "相关", "wearing-ease": "易混淆"}
+    },
+    {
+      "id": "made-to-order",
+      "term": "受注生产",
+      "match": ["受注生产", "Made-to-Order", "受注生産"],
+      "aliases": ["Made-to-Order", "受注生産"],
+      "kb_ref": "term-made-to-order#0",
+      "relations": {"preorder": "易混淆"}
+    },
+    {
+      "id": "waitlist",
+      "term": "候补名单",
+      "match": ["候补名单", "Waitlist", "キャンセル待ち"],
+      "aliases": ["Waitlist", "キャンセル待ち"],
+      "kb_ref": "term-waitlist#0",
+      "relations": {"preorder": "对比", "sold-out": "相关"}
+    },
+    {
+      "id": "sold-out",
+      "term": "售罄",
+      "match": ["售罄", "Sold Out", "完売"],
+      "aliases": ["Sold Out", "完売"],
+      "kb_ref": "term-sold-out#0",
+      "relations": {"restock": "对比", "waitlist": "相关"}
+    },
+    {
+      "id": "purchase-limit",
+      "term": "限购",
+      "match": ["限购", "購入数量制限"],
+      "aliases": ["購入数量制限"],
+      "kb_ref": "term-purchase-limit#0",
+      "relations": {"order-consolidation": "相关"}
+    },
+    {
+      "id": "entry-lottery",
+      "term": "入店抽签",
+      "match": ["入店抽签", "入店抽選"],
+      "aliases": ["入店抽選"],
+      "kb_ref": "term-entry-lottery#0",
+      "relations": {"sold-out": "相关"}
+    },
+    {
+      "id": "lucky-pack",
+      "term": "福袋",
+      "match": ["福袋", "Lucky Pack", "福袋"],
+      "aliases": ["Lucky Pack", "福袋"],
+      "kb_ref": "term-lucky-pack#0",
+      "relations": {"fullset": "对比"}
+    },
+    {
+      "id": "secondhand-condition",
+      "term": "二手品相",
+      "match": ["二手品相", "Condition", "コンディション"],
+      "aliases": ["Condition", "コンディション"],
+      "kb_ref": "term-secondhand-condition#0"
+    },
+    {
+      "id": "order-consolidation",
+      "term": "合单发货",
+      "match": ["合单发货", "注文のおまとめ", "同梱"],
+      "aliases": ["注文のおまとめ", "同梱"],
+      "kb_ref": "term-order-consolidation#0",
+      "relations": {"purchase-limit": "相关"}
+    }
   ]
 }
