@@ -1,29 +1,22 @@
-"""本地图谱。词条边双向可浏览，商品属性在同一档案内求交集。"""
+"""本地图谱。词条按关系表遍历，商品属性在同一档案内求交集。"""
 
 import contextlib
 import re
 import unicodedata
 from collections import defaultdict, deque
 
-from app.agent import terms
+from app.agent import kg, terms
 from app.services import lolibrary_backfill
 
 
 def neighborhood(text, app, depth=1):
-    dictionary = {t.id: t for t in terms.load_terms(app)}
-    adj = defaultdict(dict)
-    for t in dictionary.values():
-        for target, label in t.relations:
-            if target in dictionary:
-                adj[t.id][target] = label
-                adj[target][t.id] = "属于" if label == "类型" else label
-    for t in dictionary.values():
-        for target in t.related:
-            if target in dictionary:
-                adj[t.id].setdefault(target, "相关")
-                adj[target].setdefault(t.id, "相关")
+    loaded = terms.load_dictionary(app)
+    dictionary = {t.key: t for t in loaded.terms}
+    adj = defaultdict(list)
+    for edge in kg.traversal_edges(loaded.edges):
+        adj[edge.source].append(edge)
 
-    roots = [t.id for t in terms.matched_terms(text, app)]
+    roots = [t.key for t in terms.matched_terms(text, app)]
     queue = deque((key, 0) for key in roots)
     seen = set(roots)
     nodes, edges = [], []
@@ -35,11 +28,12 @@ def neighborhood(text, app, depth=1):
         if re.fullmatch(r"term-[a-z0-9-]+", doc):
             with contextlib.suppress(OSError):
                 body = (app.kb_dir / f"{doc}.md").read_text(encoding="utf8").partition("\n---\n")[2].strip()
-        nodes.append({"id": key, "name": t.term, "ref": t.kb_ref, "text": body, "depth": distance})
+        nodes.append({"id": t.id, "name": t.term, "ref": t.kb_ref, "text": body, "depth": distance})
         if distance >= depth:
             continue
-        for target, label in adj[key].items():
-            edges.append({"source": key, "target": target, "label": label})
+        for edge in adj[key]:
+            target = edge.target
+            edges.append({"source": t.id, "target": dictionary[target].id, "label": edge.label})
             if target not in seen:
                 queue.append((target, distance + 1))
                 seen.add(target)
@@ -104,7 +98,12 @@ def filters(text, app):
     from app.agent.dress import load_brands
 
     text = unicodedata.normalize("NFKC", text).strip()
-    brands = {alias.casefold(): b.name for b in load_brands(app) for alias in (b.name, *b.aliases)}
+    entities = {entity.key: entity for entity in map(kg.brand_entity, load_brands(app))}
+    brands = {
+        alias: entities[keys[0]].name
+        for alias, keys in kg.alias_index(entities.values()).items()
+        if len(keys) == 1
+    }
     values = {
         "brand": brands,
         "category": {k.casefold(): v for k, v in CATEGORIES.items()},

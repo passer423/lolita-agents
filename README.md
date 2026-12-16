@@ -400,3 +400,5 @@ curl http://127.0.0.1:8787/api/health
 - 新增词条时，在 content/terms/lolita_terms.json 写入唯一 id、match、aliases、kb_ref。relations 使用目标 ID 到关系名称的映射，类型的反向为属于，对比等为双向，旧 related 作为普通相关关系。释义放入 content/kb 下，沿用现有头部格式。运行 python scripts/build_kb_index.py 更新问答索引，已启动的服务可加 --notify。
 
 术语图按请求在内存构建，商品查询采用结构化过滤。当前不从商品标题推断图案、风格或跨版本同款关系。
+
+[KG-003 实体与关系规范 1.0](docs/kg-schema.md) 记录内部键、旧字段映射、多关系写法、来源要求与可运行样例。

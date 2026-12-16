@@ -1,9 +1,10 @@
 """Lolita 术语词典：查询侧归一、别名扩展与定义题门禁。
 
-词典只解决两件事：
+词典负责：
 
 * **同一个术语有几种写法**（``痛lo`` / ``痛 lo`` / ``痛LO``，``JSK`` / ``jumper skirt``）；
 * **这条问题问的是哪个词条**，从而在定义题里只接受该词条自己的证据。
+* **词条之间有哪些关系**，保留声明位置供图谱校验。
 
 它**不承载规范答案**：``definition_oneline`` / ``common_misuse`` 只给人看，不注入
 prompt；答案仍由 ``content/kb`` 的词条支撑。词典文件缺失或损坏时退回空词典，
@@ -17,9 +18,12 @@ import logging
 import re
 import threading
 import unicodedata
-from dataclasses import dataclass
+from collections import defaultdict
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
 from pathlib import Path
 
+from app.agent import kg
 from app.config import AppSettings
 from app.config import settings as default_settings
 
@@ -36,6 +40,10 @@ class Term:
     related: tuple[str, ...] = ()
     relations: tuple[tuple[str, str], ...] = ()
 
+    @property
+    def key(self) -> str:
+        return kg.entity_key("term", self.id)
+
 
 @dataclass(frozen=True, slots=True)
 class TermMatch:
@@ -44,7 +52,13 @@ class TermMatch:
     end: int
 
 
-_cache: dict[str, object] = {"path": "", "mtime": 0.0, "terms": ()}
+@dataclass(frozen=True, slots=True)
+class TermDictionary:
+    terms: tuple[Term, ...] = ()
+    edges: tuple[kg.Edge, ...] = ()
+
+
+_cache: dict[str, object] = {"path": "", "mtime": 0.0, "dictionary": TermDictionary()}
 _lock = threading.Lock()
 
 _LATIN_CJK_SPACE = re.compile(
@@ -58,41 +72,45 @@ def terms_path(app: AppSettings | None = None) -> Path:
 
 
 def load_terms(app: AppSettings | None = None) -> tuple[Term, ...]:
+    return load_dictionary(app).terms
+
+
+def load_dictionary(app: AppSettings | None = None) -> TermDictionary:
     """读词典；进程内按 ``(路径, mtime)`` 缓存，改文件后下一次请求自动换新。"""
     path = terms_path(app)
     try:
         mtime = path.stat().st_mtime
     except OSError:
-        return ()
+        return TermDictionary()
 
     with _lock:
         if _cache["path"] == str(path) and _cache["mtime"] == mtime:
-            return _cache["terms"]  # type: ignore[return-value]
+            return _cache["dictionary"]  # type: ignore[return-value]
 
-    terms = _read(path)
+    dictionary = _read(path)
     with _lock:
-        _cache.update(path=str(path), mtime=mtime, terms=terms)
-    return terms
+        _cache.update(path=str(path), mtime=mtime, dictionary=dictionary)
+    return dictionary
 
 
-def _read(path: Path) -> tuple[Term, ...]:
+def _read(path: Path) -> TermDictionary:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except OSError as exc:
         logger.warning("术语词典读取失败（不影响回答）：%s", exc)
-        return ()
+        return TermDictionary()
     except json.JSONDecodeError as exc:
         logger.warning("术语词典不是合法 JSON（不影响回答）：%s", exc)
-        return ()
+        return TermDictionary()
 
     raw = payload.get("terms") if isinstance(payload, dict) else payload
     if not isinstance(raw, list):
         logger.warning("术语词典结构不对：期望 terms 列表")
-        return ()
+        return TermDictionary()
 
-    terms: list[Term] = []
+    entries = []
     seen: set[str] = set()
-    for item in raw:
+    for index, item in enumerate(raw):
         if not isinstance(item, dict):
             continue
         term = str(item.get("term") or "").strip()
@@ -103,23 +121,74 @@ def _read(path: Path) -> tuple[Term, ...]:
         if term in match:
             match.remove(term)
         term_id = str(item.get("id") or term).strip()
-        if term_id in seen:
-            logger.warning("术语词典 id 重复，跳过：%s", term_id)
+        if not term_id or term_id in seen:
+            logger.warning("%s[%d] 术语 id 为空或重复，跳过：%s", path, index, term_id)
             continue
         seen.add(term_id)
-        terms.append(
-            Term(
-                id=term_id,
-                term=term,
-                match=(term, *match),
-                aliases=tuple(_clean_list(item.get("aliases"))),
-                kb_ref=str(item.get("kb_ref") or "").strip(),
-                relations=tuple(item["relations"].items()) if isinstance(item.get("relations"), dict) else (),
-                related=tuple(_clean_list(item.get("related"))),
-            )
+        entry = Term(
+            id=term_id,
+            term=term,
+            match=(term, *match),
+            aliases=tuple(_clean_list(item.get("aliases"))),
+            kb_ref=str(item.get("kb_ref") or "").strip(),
         )
+        location = f"{path}.terms[{index}]" if isinstance(payload, dict) else f"{path}[{index}]"
+        entries.append((entry, item, location))
+
+    # 读完所有 ID 再校验前向引用。坏边只跳过该声明，保留可用的词条和其它边。
+    keys = {entry.key for entry, _, _ in entries}
+    terms, edges = [], []
+    for entry, item, location in entries:
+        relations, related = [], []
+        for edge in _read_edges(entry, item, location):
+            try:
+                kg.validate_edge(edge, keys)
+            except ValueError as exc:
+                logger.warning("%s", exc)
+                continue
+            edges.append(edge)
+            target = edge.target.removeprefix("term:")
+            if edge.legacy_related:
+                if target not in related:
+                    related.append(target)
+            else:
+                relations.append((target, edge.label))
+        terms.append(replace(entry, relations=tuple(relations), related=tuple(related)))
     logger.info("术语词典已装载：%s 条（%s）", len(terms), path)
-    return tuple(terms)
+    return TermDictionary(tuple(terms), tuple(edges))
+
+
+def _read_edges(term: Term, item: dict, location: str) -> Iterator[kg.Edge]:
+    def edge(target, label, field, legacy=False):
+        where = f"{location}.{field}"
+        if not isinstance(target, str) or not target.strip():
+            logger.warning("%s: 目标必须是非空 ID", where)
+        elif not isinstance(label, str) or not label.strip():
+            logger.warning("%s: 关系必须是非空字符串", where)
+        else:
+            evidence = kg.Evidence("own_content", where, term.kb_ref or None)
+            yield kg.Edge(term.key, kg.entity_key("term", target.strip()), label.strip(), evidence, legacy)
+
+    relations = item.get("relations", {})
+    if isinstance(relations, dict):
+        for target, labels in relations.items():
+            field = f"relations[{target!r}]"
+            if isinstance(labels, list):
+                if not labels:
+                    logger.warning("%s.%s: 关系列表为空", location, field)
+                for index, label in enumerate(labels):
+                    yield from edge(target, label, f"{field}[{index}]")
+            else:
+                yield from edge(target, labels, field)
+    else:
+        logger.warning("%s.relations: 期望目标 ID 到关系的映射", location)
+
+    related = item.get("related", [])
+    if isinstance(related, list):
+        for index, target in enumerate(related):
+            yield from edge(target, "相关", f"related[{index}]", legacy=True)
+    else:
+        logger.warning("%s.related: 期望 ID 列表", location)
 
 
 def _clean_list(raw: object) -> list[str]:
@@ -127,7 +196,9 @@ def _clean_list(raw: object) -> list[str]:
         return []
     cleaned: list[str] = []
     for item in raw:
-        text = str(item).strip()
+        if not isinstance(item, str):
+            continue
+        text = item.strip()
         if text and text not in cleaned:
             cleaned.append(text)
     return cleaned
@@ -182,13 +253,23 @@ def _surface_pattern(surface: str) -> str:
 
 def match_terms(text: str, app: AppSettings | None = None) -> list[TermMatch]:
     """找出文本里出现的术语；重叠时保留最长匹配，结果按出现位置排序。"""
+    return _matches(text, load_terms(app))
+
+
+def _matches(text: str, dictionary: tuple[Term, ...]) -> list[TermMatch]:
     normalized = _normalize(text)
-    candidates: list[TermMatch] = []
-    for term in load_terms(app):
+    spans = defaultdict(dict)
+    for term in dictionary:
         for surface in term.match:
             for match in re.finditer(_surface_pattern(surface), normalized):
-                candidates.append(TermMatch(term, match.start(), match.end()))
+                spans[match.span()][term.id] = term
 
+    # 同一片段指向多个 ID 时不按词典顺序猜测。
+    candidates = [
+        TermMatch(next(iter(group.values())), start, end)
+        for (start, end), group in spans.items()
+        if len(group) == 1
+    ]
     # 先长后短、再按位置；重叠的只保留最长那个（「痛包」不能被「痛」抢走）。
     candidates.sort(key=lambda item: (-(item.end - item.start), item.start))
     chosen: list[TermMatch] = []
@@ -204,9 +285,13 @@ def match_terms(text: str, app: AppSettings | None = None) -> list[TermMatch]:
 
 def matched_terms(text: str, app: AppSettings | None = None) -> list[Term]:
     """去重后的术语列表（按首次出现顺序）。"""
+    return _matched_from(text, load_terms(app))
+
+
+def _matched_from(question: str, terms: tuple[Term, ...]) -> list[Term]:
     seen: set[str] = set()
     result: list[Term] = []
-    for match in match_terms(text, app):
+    for match in _matches(question, terms):
         if match.term.id in seen:
             continue
         seen.add(match.term.id)
@@ -296,28 +381,3 @@ def filter_own_hits(
         if any(surface and surface in text for surface in surfaces):
             kept.append(hit)
     return kept
-
-
-def _matched_from(question: str, terms: tuple[Term, ...]) -> list[Term]:
-    normalized = _normalize(question)
-    found: list[TermMatch] = []
-    for term in terms:
-        for surface in term.match:
-            for match in re.finditer(_surface_pattern(surface), normalized):
-                found.append(TermMatch(term, match.start(), match.end()))
-    found.sort(key=lambda item: (-(item.end - item.start), item.start))
-    chosen: list[TermMatch] = []
-    for candidate in found:
-        if all(
-            candidate.end <= other.start or candidate.start >= other.end
-            for other in chosen
-        ):
-            chosen.append(candidate)
-    seen: set[str] = set()
-    result: list[Term] = []
-    for match in sorted(chosen, key=lambda item: item.start):
-        if match.term.id in seen:
-            continue
-        seen.add(match.term.id)
-        result.append(match.term)
-    return result
