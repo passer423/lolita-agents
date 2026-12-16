@@ -1,10 +1,11 @@
 {
-  "version": 1,
-  "updated": "2026-11-16",
-  "note": "Lolita 术语词典：只做查询侧归一/扩展与术语门禁，不承载规范答案。规范定义仍以 content/kb 为准，kb_ref 指向对应词条。",
+  "version": 2,
+  "updated": "2026-12-16",
+  "note": "Lolita 术语词典：用于归一、扩展、术语门禁和关系查询，不承载规范答案。规范定义仍以 content/kb 为准，kb_ref 指向对应词条。",
   "terms": [
     {
       "id": "tonglo",
+      "relations": {"fullset":"对比","tongbao":"易混淆","tongyi":"易混淆"},
       "term": "痛lo",
       "match": ["痛lo", "痛 lo", "痛LO", "痛Lo"],
       "aliases": ["轻装lo", "日常痛lo"],
@@ -42,6 +43,7 @@
     },
     {
       "id": "jsk",
+      "relations": {"op": "对比", "sk": "对比"},
       "term": "JSK",
       "match": ["JSK", "jumper skirt"],
       "aliases": ["吊带裙", "背心裙"],
@@ -51,6 +53,7 @@
     },
     {
       "id": "op",
+      "relations": {"jsk": "对比", "sk": "对比"},
       "term": "OP",
       "match": ["OP", "one-piece", "one piece"],
       "aliases": ["连体裙", "连衣裙"],
@@ -60,6 +63,7 @@
     },
     {
       "id": "sk",
+      "relations": {"jsk": "对比", "op": "对比"},
       "term": "SK",
       "match": ["SK", "skirt"],
       "aliases": ["半身裙"],
@@ -159,6 +163,26 @@
       "kb_ref": "term-goudan#0",
       "related": ["tiankongshu"],
       "definition_oneline": "圈内对裙长特别短的说法"
-    }
+    },
+    {"id": "blouse", "term": "衬衫", "match": ["衬衫", "Blouse", "ブラウス"], "aliases": ["Blouse", "ブラウス"], "kb_ref": "term-blouse#0", "relations": {"jsk": "搭配", "sk": "搭配"}},
+    {"id": "petticoat", "term": "裙撑", "match": ["裙撑", "Petticoat", "パニエ"], "aliases": ["Petticoat", "パニエ"], "kb_ref": "term-petticoat#0", "relations": {"aline": "类型", "bell": "类型"}},
+    {"id": "aline", "term": "A字撑", "match": ["A字撑", "A型撑", "A字裙撑"], "aliases": ["A型撑", "A字裙撑"], "kb_ref": "term-aline#0", "relations": {"bell": "对比"}},
+    {"id": "bell", "term": "钟形撑", "match": ["钟形撑", "钟型撑", "钟罩撑"], "aliases": ["钟型撑", "钟罩撑"], "kb_ref": "term-bell#0", "relations": {"aline": "对比"}},
+    {"id": "bloomers", "term": "南瓜裤", "match": ["南瓜裤", "Bloomers", "ドロワーズ"], "aliases": ["Bloomers", "ドロワーズ"], "kb_ref": "term-bloomers#0", "relations": {"petticoat": "对比"}},
+    {"id": "bonnet", "term": "波奈特", "match": ["波奈特", "Bonnet", "ボンネット"], "aliases": ["Bonnet", "ボンネット"], "kb_ref": "term-bonnet#0", "relations": {"kc": "对比"}},
+    {"id": "otk", "term": "过膝袜", "match": ["过膝袜", "OTK", "Over the Knee Socks"], "aliases": ["OTK", "Over the Knee Socks"], "kb_ref": "term-otk#0", "relations": {"utk": "对比"}},
+    {"id": "utk", "term": "膝下袜", "match": ["膝下袜", "UTK", "Under the Knee Socks"], "aliases": ["UTK", "Under the Knee Socks"], "kb_ref": "term-utk#0", "relations": {"otk": "对比"}},
+    {"id": "shirring", "term": "松紧褶", "match": ["松紧褶", "Shirring", "シャーリング"], "aliases": ["Shirring", "シャーリング"], "kb_ref": "term-shirring#0", "relations": {"lacing": "对比"}},
+    {"id": "lacing", "term": "背部交叉绑带", "match": ["背部交叉绑带", "Back Lacing"], "aliases": ["Back Lacing"], "kb_ref": "term-lacing#0", "relations": {"shirring": "对比"}},
+    {"id": "waistties", "term": "后腰系带", "match": ["后腰系带", "Waist Ties"], "aliases": ["Waist Ties"], "kb_ref": "term-waistties#0", "relations": {"fullset": "相关"}},
+    {"id": "colorway", "term": "配色", "match": ["配色", "Colorway", "色展"], "aliases": ["Colorway", "色展"], "kb_ref": "term-colorway#0", "relations": {"bingtu": "相关"}},
+    {"id": "embroidery", "term": "刺绣", "match": ["刺绣", "Embroidery", "刺しゅう"], "aliases": ["Embroidery", "刺しゅう"], "kb_ref": "term-embroidery#0", "relations": {"printing": "对比"}},
+    {"id": "printing", "term": "印花", "match": ["印花", "Textile Print"], "aliases": ["Textile Print"], "kb_ref": "term-printing#0", "relations": {"bingtu": "相关", "embroidery": "对比"}},
+    {"id": "scallop", "term": "扇贝边", "match": ["扇贝边", "Scallop Hem", "贝壳边"], "aliases": ["Scallop Hem", "贝壳边"], "kb_ref": "term-scallop#0", "relations": {"ruffle": "对比"}},
+    {"id": "ruffle", "term": "荷叶边", "match": ["荷叶边", "Ruffle", "フリル"], "aliases": ["Ruffle", "フリル"], "kb_ref": "term-ruffle#0", "relations": {"scallop": "对比"}},
+    {"id": "first", "term": "初贩", "match": ["初贩", "首贩", "初回販売"], "aliases": ["首贩", "初回販売"], "kb_ref": "term-first#0", "relations": {"zaifan": "对比"}},
+    {"id": "preorder", "term": "预约贩售", "match": ["预约贩售", "预售", "Preorder"], "aliases": ["预售", "Preorder"], "kb_ref": "term-preorder#0", "relations": {"yuding": "相关", "stock": "对比"}},
+    {"id": "stock", "term": "现货贩售", "match": ["现货贩售", "现货发售"], "aliases": ["现货发售"], "kb_ref": "term-stock#0", "relations": {"preorder": "对比"}},
+    {"id": "restock", "term": "补货", "match": ["补货", "Restock"], "aliases": ["Restock"], "kb_ref": "term-restock#0", "relations": {"zaifan": "易混淆"}}
   ]
 }

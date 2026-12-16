@@ -389,3 +389,14 @@ curl http://127.0.0.1:8787/api/health
 ### 可选通道
 
 小红书 Playwright / Spider_XHS 的依赖没有装进镜像（与 `requirements.txt` 的可选策略一致）。需要时在镜像里另装，或保持 `XHS_ENABLED=false`；其余通道不受影响。
+
+## 术语图谱和本地档案筛选
+
+登录后点首页「图谱」或打开 /knowledge.html。页面使用 GET /api/kb/graph，沿用账号门禁。浏览和筛选不调用模型。
+
+- 不传 q 返回词表。q=裙撑 时，depth=0 仅读释义，1 返回直接关系，2 再走一层。节点按词条 ID 去重。
+- 试问「补货和再贩有什么区别」「裙撑有哪些相关术语」。聊天的 own 通道对跨文档比较读取目标词条，对明确的关系题补充一跳邻居。单词定义继续走原检索。
+- 试查「AP 2021年粉色 JSK」。指定一个品牌、JSK/OP/SK，以及年份或已支持的配色。按 slug 关联本地目录和详情，同一条记录必须满足全部条件。页面列出全部命中，聊天的 lolibrary 通道保留返回条数上限。没有命中不能证明未发售。
+- 新增词条时，在 content/terms/lolita_terms.json 写入唯一 id、match、aliases、kb_ref。relations 使用目标 ID 到关系名称的映射，类型的反向为属于，对比等为双向，旧 related 作为普通相关关系。释义放入 content/kb 下，沿用现有头部格式。运行 python scripts/build_kb_index.py 更新问答索引，已启动的服务可加 --notify。
+
+术语图按请求在内存构建，商品查询采用结构化过滤。当前不从商品标题推断图案、风格或跨版本同款关系。

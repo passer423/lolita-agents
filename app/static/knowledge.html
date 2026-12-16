@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语图谱与商品档案</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f4;color:#382633;font:16px/1.7 system-ui}
+main{max-width:860px;margin:auto;padding:32px 5vw}a,small{color:#83405e}h1{font:700 28px serif}
+form,nav,.path{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input,button,select{font:inherit;color:inherit;border:1px solid #ddcbd1;background:white;border-radius:12px;padding:7px 12px}
+input{flex:1;min-width:160px}button{cursor:pointer}button:hover,form button,.active{background:#773653;color:white}
+nav button{font-size:14px;padding:4px 10px}article{background:white;padding:18px;margin:14px 0;border-radius:14px}
+.path{margin:10px 0}.path span{font-size:14px;color:#81435f}p{white-space:pre-line}summary{cursor:pointer}
+</style>
+<main>
+<a href="/">← 回到问答</a>
+<h1>术语图谱与商品档案</h1>
+<form><input aria-label="查询" maxlength="120" required value="裙撑">
+<select aria-label="关系深度"><option value="1">一跳</option><option value="2">两跳</option><option value="0">仅释义</option></select>
+<button>查询</button></form>
+<p>试试下列查询，点击关系中的词条可以继续探索。</p>
+<nav id="samples"></nav>
+<section aria-live="polite"></section>
+<details><summary>浏览全部术语</summary><nav id="all"></nav></details>
+</main>
+<script>
+const $=s=>document.querySelector(s), out=$('section')
+function el(tag,text,parent){
+  const node=document.createElement(tag)
+  node.textContent=text
+  parent.append(node)
+  return node
+}
+function choose(word,parent){
+  const b=el('button',word,parent)
+  b.onclick=()=>{ $('input').value=word; search(); window.scrollTo(0,0) }
+}
+let generation=0
+async function search(){
+  const current=++generation
+  const q=$('input').value.trim()
+  if(!q){out.textContent='请输入术语或商品筛选条件';return}
+  out.textContent='正在查询…'
+  try{
+    const res=await fetch('/api/kb/graph?'+new URLSearchParams({q,depth:$('select').value}))
+    if(!res.ok) throw Error(res.status===401?'请返回问答页登录后再查询。':'查询失败，请稍后再试。')
+    const data=await res.json()
+    if(current!==generation)return
+    out.replaceChildren()
+    if(data.items){
+      el('p','本地档案匹配 '+data.items.length+' 条，仅统计已收录且字段齐全的记录。',out)
+      for(const item of data.items){
+        const card=el('article','',out)
+        el('small',[item.brand,item.category,item.year].filter(Boolean).join(' → '),card)
+        el('h3',item.title,card)
+        el('p','配色　'+(item.colors.join('、')||'未记录'),card)
+        if(item.url.startsWith('https://lolibrary.org/')) el('a','查看原始档案',card).href=item.url
+      }
+      return
+    }
+    if(!data.nodes.length){out.textContent='没有匹配的术语。可浏览下方词表，或按示例输入品牌、品类与年份或配色。';return}
+    const names=new Map(data.nodes.map(n=>[n.id,n.name]))
+    const pairs=new Set()
+    for(const e of data.edges){
+      const key=[e.source,e.target].sort().join('/')
+      if(pairs.has(key))continue
+      pairs.add(key)
+      const row=el('div','',out)
+      row.className='path'
+      choose(names.get(e.source),row)
+      el('span','── '+e.label+' →',row)
+      choose(names.get(e.target),row)
+    }
+    for(const n of data.nodes){
+      const card=el('article','',out)
+      el('strong',n.name,card)
+      el('small','　'+(n.depth?n.depth+' 跳':'查询词')+'　'+n.ref,card)
+      el('p',n.text||'暂缺释义',card)
+    }
+  }catch(err){if(current===generation)out.textContent=err.message}
+}
+$('form').onsubmit=e=>{e.preventDefault();search()}
+$('select').onchange=search
+for(const q of ['裙撑','补货和再贩','JSK','AP 2021年粉色 JSK'])choose(q,$('#samples'))
+fetch('/api/kb/graph').then(r=>r.json()).then(data=>{
+  for(const t of data.terms||[])choose(t,$('#all'))
+}).catch(()=>{$('#all').textContent='暂时无法获取目录'})
+search()
+</script>
+</html>

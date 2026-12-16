@@ -34,6 +34,7 @@ class Term:
     aliases: tuple[str, ...]
     kb_ref: str
     related: tuple[str, ...] = ()
+    relations: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +114,7 @@ def _read(path: Path) -> tuple[Term, ...]:
                 match=(term, *match),
                 aliases=tuple(_clean_list(item.get("aliases"))),
                 kb_ref=str(item.get("kb_ref") or "").strip(),
+                relations=tuple(item["relations"].items()) if isinstance(item.get("relations"), dict) else (),
                 related=tuple(_clean_list(item.get("related"))),
             )
         )

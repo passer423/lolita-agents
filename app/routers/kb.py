@@ -93,3 +93,18 @@ def rebuild_kb(request: Request, payload: RebuildIn | None = None):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     body = {**job_public(job), "deduplicated": not created}
     return JSONResponse(body, status_code=202 if created else 200)
+
+
+@router.get("/graph")
+def knowledge_graph(q: str = "", depth: int = 1):
+    """本地只读子图，空查询返回词条目录。"""
+    from app.agent import channels, knowledge, terms
+
+    if len(q) > 120 or depth not in (0, 1, 2):
+        raise HTTPException(422, "查询限 120 字，深度为 0、1 或 2")
+    if not q.strip():
+        return {"terms": [term.term for term in terms.load_terms(settings)]}
+    fields = knowledge.filters(q, settings)
+    if fields:
+        return {"filters": fields, "items": knowledge.products(fields, channels.RecallContext(settings))}
+    return knowledge.neighborhood(q, settings, depth)
