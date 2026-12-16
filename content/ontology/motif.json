@@ -1,0 +1,10 @@
+[
+  {"id": "strawberry", "zh": "草莓", "en": "Strawberry", "aliases": [], "sources": ["glossary", "motifs"]},
+  {"id": "rose", "zh": "玫瑰", "en": "Rose", "aliases": [], "sources": ["glossary", "motifs"]},
+  {"id": "rabbit", "zh": "兔子", "en": "Rabbit", "aliases": ["兔"], "sources": ["glossary", "motifs"]},
+  {"id": "cat", "zh": "猫", "en": "Cat", "aliases": ["猫咪"], "sources": ["glossary", "motifs"]},
+  {"id": "star", "zh": "星星", "en": "Star", "aliases": [], "sources": ["glossary", "motifs"]},
+  {"id": "cherry", "zh": "樱桃", "en": "Cherry", "aliases": [], "sources": ["glossary", "motifs"]},
+  {"id": "candy", "zh": "糖果", "en": "Candy", "aliases": [], "sources": ["glossary", "motifs"]},
+  {"id": "angel", "zh": "天使", "en": "Angel", "aliases": [], "sources": ["glossary", "motifs"]}
+]

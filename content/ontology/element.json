@@ -1,0 +1,11 @@
+[
+  {"id": "bow", "zh": "蝴蝶结", "en": "Bow", "subtype": "decoration", "aliases": ["蝴蝶結"], "candidates": ["Ribbon"], "sources": ["kc", "bow", "glossary"]},
+  {"id": "lace-trim", "zh": "蕾丝饰边", "en": "Lace Trim", "subtype": "decoration", "aliases": ["蕾丝花边"], "candidates": ["蕾丝", "Lace"], "sources": ["kc", "lace", "glossary"]},
+  {"id": "ruffle", "zh": "荷叶边", "en": "Ruffle", "subtype": "decoration", "aliases": ["フリル"], "sources": ["terms", "ruffle"], "term_id": "ruffle"},
+  {"id": "scallop", "zh": "扇贝边", "en": "Scallop Hem", "subtype": "shape", "aliases": ["贝壳边"], "sources": ["terms", "scallop"], "term_id": "scallop"},
+  {"id": "shirring", "zh": "松紧褶", "en": "Shirring", "subtype": "structure", "aliases": ["シャーリング"], "sources": ["terms", "shirring"], "term_id": "shirring"},
+  {"id": "lacing", "zh": "背部交叉绑带", "en": "Back Lacing", "subtype": "structure", "aliases": [], "sources": ["terms", "lacing"], "term_id": "lacing"},
+  {"id": "waistties", "zh": "后腰系带", "en": "Waist Ties", "subtype": "structure", "aliases": [], "sources": ["terms", "waistties"], "term_id": "waistties"},
+  {"id": "embroidery", "zh": "刺绣", "en": "Embroidery", "subtype": "technique", "aliases": ["刺しゅう"], "sources": ["terms", "embroidery"], "term_id": "embroidery"},
+  {"id": "printing", "zh": "印花", "en": "Textile Print", "subtype": "technique", "aliases": [], "sources": ["terms", "printing"], "term_id": "printing"}
+]

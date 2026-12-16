@@ -12,8 +12,9 @@ if TYPE_CHECKING:
     from app.agent.dress import Brand
     from app.agent.terms import Term
 
-SCHEMA_VERSION = "1.0"
-EntityKind = Literal["term", "brand", "category", "lolibrary"]
+SCHEMA_VERSION = "1.1"
+VocabularyKind = Literal["style", "fabric", "motif", "element"]
+EntityKind = Literal["term", "brand", "category", "lolibrary", VocabularyKind]
 SourceKind = Literal["own_content", "third_party"]
 ReviewStatus = Literal["unreviewed", "approved", "rejected"]
 
@@ -85,13 +86,17 @@ def lolibrary_entity(row: Mapping[str, object], location: str = "catalog.jsonl")
     return Entity("lolibrary", slug, optional("title"), source)
 
 
+def alias_key(text: str) -> str:
+    return unicodedata.normalize("NFKC", text).strip().casefold()
+
+
 def alias_index(entities: Iterable[Entity]) -> dict[str, tuple[str, ...]]:
     """保留每组候选，调用方只能对唯一命中直接连边。"""
     groups = defaultdict(set)
     for entity in entities:
         for text in (entity.name, *entity.aliases):
             if text and text.strip():
-                groups[unicodedata.normalize("NFKC", text).strip().casefold()].add(entity.key)
+                groups[alias_key(text)].add(entity.key)
     return {alias: tuple(sorted(keys)) for alias, keys in groups.items()}
 
 
@@ -118,6 +123,7 @@ RELATIONS = {
     "属于": RelationSpec("term", "term", inverse="类型"),
     "参见": RelationSpec("term", "term"),
     "指代": RelationSpec("term", "category"),
+    "指代设计元素": RelationSpec("term", "element"),
     "记录品牌": RelationSpec("lolibrary", "brand"),
     "记录品类": RelationSpec("lolibrary", "category"),
 }

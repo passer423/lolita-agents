@@ -1,0 +1,11 @@
+[
+  {"id": "cotton", "zh": "棉纤维", "en": "Cotton", "subtype": "fiber", "aliases": ["棉"], "sources": ["care", "fibres"]},
+  {"id": "polyester", "zh": "涤纶", "en": "Polyester", "subtype": "fiber", "aliases": ["聚酯纤维"], "sources": ["care", "fibres"]},
+  {"id": "silk", "zh": "真丝", "en": "Silk", "subtype": "fiber", "aliases": ["蚕丝"], "sources": ["care", "fibres"]},
+  {"id": "wool", "zh": "羊毛", "en": "Wool", "subtype": "fiber", "aliases": ["羊毛纤维"], "sources": ["care", "fibres"]},
+  {"id": "plain", "zh": "平纹组织", "en": "Plain Weave", "subtype": "weave", "aliases": ["平纹"], "sources": ["weaves"]},
+  {"id": "twill", "zh": "斜纹组织", "en": "Twill Weave", "subtype": "weave", "aliases": ["斜纹"], "sources": ["weaves"]},
+  {"id": "satin", "zh": "缎纹组织", "en": "Satin Weave", "subtype": "weave", "aliases": ["缎纹"], "sources": ["weaves"]},
+  {"id": "chiffon", "zh": "雪纺", "en": "Chiffon", "subtype": "cloth", "aliases": ["雪纺绸"], "sources": ["care", "chiffon"]},
+  {"id": "lace-fabric", "zh": "蕾丝面料", "en": "Lace Fabric", "subtype": "cloth", "aliases": ["蕾丝布"], "candidates": ["蕾丝", "Lace"], "sources": ["care", "lace", "glossary"]}
+]

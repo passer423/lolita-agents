@@ -1,6 +1,6 @@
-# KG-003 实体与关系规范 1.0
+# KG-003 实体与关系规范 1.1
 
-实现见 [app/agent/kg.py](../app/agent/kg.py)，常量 `SCHEMA_VERSION = "1.0"`。
+实现见 [app/agent/kg.py](../app/agent/kg.py)，常量 `SCHEMA_VERSION = "1.1"`。
 主版本变更用于键、方向或字段语义不兼容的修改，兼容扩展递增次版本。
 此版本只描述内存契约。原词典的 `version: 2` 和旧的顶层列表继续可读，无需重写 JSON、数据库或索引。
 
@@ -16,6 +16,7 @@
 | `dress.load_brands(app)` → `brand_entity` | 原样保留 `id/name/region/aliases`，不带入账号字段 | `ap → brand:ap` |
 | `channels.load_catalog(ctx)` 的单行 → `lolibrary_entity` | `slug → id` 和 `evidence.ref`，`title → name`，`url → evidence.url` | 合成样例 `ap-demo-jsk → lolibrary:ap-demo-jsk` |
 | 人工确定的品类 → `Entity("category", ...)` | 受控品类代码与名称独立维护 | `category:jsk` |
+| [KG-002](../content/ontology/README.md) → `ontology.load_vocabulary(app).entities` | 文件名决定类型，`zh → name`，`en + aliases → aliases`，另存候选 | `style:sweet`、`fabric:cotton`、`motif:strawberry`、`element:bow` |
 
 `term:jsk` 表示词条，`category:jsk` 表示商品分类。两者可用有依据的“指代”连接。
 JSK 和 OP 共用 `term-jsk-op#0` 时各有一个节点。回答仍按来源去重，旧图谱
@@ -46,6 +47,7 @@ JSK 和 OP 共用 `term-jsk-op#0` 时各有一个节点。回答仍按来源去�
 | 属于 | term → term | inverse | 否 | 类型 |
 | 参见 | term → term | forward | 否 | 无 |
 | 指代 | term → category | forward | 否 | 无 |
+| 指代设计元素 | term → element | forward | 否 | 无 |
 | 记录品牌 | lolibrary → brand | forward | 否 | 无 |
 | 记录品类 | lolibrary → category | forward | 否 | 无 |
 
@@ -72,6 +74,11 @@ JSK 和 OP 共用 `term-jsk-op#0` 时各有一个节点。回答仍按来源去�
 `traversal_edges` 按无序节点对优先采用显式声明，单向边也阻止旧字段补反向。
 示例中 beta 有两个对称标签，gamma 仅有正向“参见”，delta 双向“相关”。
 浏览按有向三元组去重，保留第一条证据。追溯全部来源时读原声明。
+
+## KG-002 受控值
+
+1.1 新增的四类受控值与术语分开计数。`term_id` 在受控值一侧维护，读取时生成从术语到设计元素的边。
+声明位置用于回查编辑记录，术语引用仍取原 `kb_ref`。词表的外部参考资料不进入回答通道。
 
 ## 系列、款式与发售版本的关联门槛
 

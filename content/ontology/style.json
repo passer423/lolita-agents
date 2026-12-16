@@ -1,0 +1,10 @@
+[
+  {"id": "sweet", "zh": "甜系", "en": "Sweet Lolita", "aliases": ["甜系洛丽塔", "Ama-Loli"], "sources": ["hkbu", "nagoya"]},
+  {"id": "classic", "zh": "古典系", "en": "Classic Lolita", "aliases": ["古典系洛丽塔"], "sources": ["hkbu"]},
+  {"id": "gothic", "zh": "哥特系", "en": "Gothic Lolita", "aliases": ["哥特系洛丽塔", "Gosu-Loli"], "sources": ["hkbu", "nagoya"]},
+  {"id": "punk", "zh": "朋克系", "en": "Punk Lolita", "aliases": ["朋克系洛丽塔", "Punk-Loli"], "sources": ["hkbu", "nagoya"]},
+  {"id": "wa", "zh": "和风系", "en": "Wa Lolita", "aliases": ["和风洛丽塔", "Wa-Loli"], "sources": ["hkbu", "nagoya"]},
+  {"id": "qi", "zh": "中华风系", "en": "Qi Lolita", "aliases": ["中华风洛丽塔", "Qi-Loli"], "sources": ["hkbu", "nagoya"]},
+  {"id": "sailor", "zh": "水手系", "en": "Sailor Lolita", "aliases": ["水手风洛丽塔", "Sailor-Loli"], "sources": ["hkbu", "nagoya"]},
+  {"id": "princess", "zh": "公主系", "en": "Princess Lolita", "aliases": ["公主系洛丽塔", "Hime-Loli"], "sources": ["nagoya"]}
+]
