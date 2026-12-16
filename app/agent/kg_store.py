@@ -67,9 +67,15 @@ _MIGRATIONS = (
         "CREATE INDEX evidence_origin ON evidence(source_kind, location)",
         "CREATE INDEX evidence_ref ON evidence(source_kind, ref)",
     ),
+    (
+        """CREATE TABLE product_fields (
+            evidence_id INTEGER PRIMARY KEY REFERENCES evidence(id) ON DELETE CASCADE,
+            name TEXT NOT NULL, raw TEXT NOT NULL, parsed TEXT NOT NULL, status TEXT NOT NULL
+        )""",
+    ),
 )
 DB_VERSION = len(_MIGRATIONS)
-# v2 仅增加索引。将来若修改读取所依赖的表或字段，须同步提高兼容下限。
+# 旧库仍可读节点和边。v3 新增的商品字段在旧快照中为空。
 MIN_READ_VERSION = 1
 
 Direction = Literal["out", "in"]
@@ -89,6 +95,17 @@ class Build:
     scope: str
     digest: str
     published_at: str
+
+
+@dataclass(frozen=True)
+class ProductField:
+    """一条档案字段观察。仅 selected 参与取值，其余供回查。"""
+
+    name: str
+    raw: object
+    parsed: object
+    status: str
+    evidence: kg.Evidence
 
 
 def _active(conn: sqlite3.Connection) -> Build | None:
@@ -131,6 +148,18 @@ class GraphReader:
     def origins(self, key: str) -> tuple[kg.Evidence, ...]:
         rows = self._conn.execute("SELECT * FROM evidence WHERE entity_key = ? ORDER BY id", (key,))
         return tuple(map(_origin, rows))
+
+    def product_fields(self, key: str) -> tuple[ProductField, ...]:
+        if self._conn.execute("PRAGMA user_version").fetchone()[0] < 3:
+            return ()
+        rows = self._conn.execute(
+            """SELECT f.*, p.* FROM evidence p JOIN product_fields f ON f.evidence_id = p.id
+               WHERE p.entity_key = ? ORDER BY p.id""", (key,)
+        )
+        return tuple(
+            ProductField(r["name"], json.loads(r["raw"]), json.loads(r["parsed"]), r["status"], _origin(r))
+            for r in rows
+        )
 
     def by_alias(self, text: str, kind: kg.EntityKind | None = None) -> tuple[str, ...]:
         normalized = kg.alias_key(text)
@@ -186,7 +215,7 @@ def _add_origin(
     key: str | None = None,
     edge_id: int | None = None,
     legacy: bool = False,
-) -> None:
+) -> int:
     values = (key, edge_id, evidence.source_kind, evidence.location, evidence.ref, evidence.url)
     inserted = conn.execute(
         """INSERT INTO evidence(entity_key, edge_id, source_kind, location, ref, url, review, legacy_related)
@@ -195,12 +224,14 @@ def _add_origin(
     )
     if not inserted.rowcount:
         previous = conn.execute(
-            """SELECT review, legacy_related FROM evidence WHERE entity_key IS ? AND edge_id IS ?
+            """SELECT review, legacy_related, id FROM evidence WHERE entity_key IS ? AND edge_id IS ?
                AND source_kind = ? AND location = ? AND ref IS ? AND url IS ?""",
             values,
         ).fetchone()
-        if tuple(previous) != (evidence.review, legacy):
+        if previous[:2] != (evidence.review, legacy):
             raise ValueError(f"{evidence.location}: 同一来源的审核状态或 related 标记冲突")
+        return previous["id"]
+    return inserted.lastrowid
 
 
 def _add_entity(conn: sqlite3.Connection, node: kg.Entity, seen: dict[str, kg.Entity]) -> None:
@@ -285,7 +316,10 @@ class GraphStore:
                 raise RuntimeError(f"构建 {build.version} 的品牌范围或 KG 版本不符，需重新发布")
             yield GraphReader(conn, build)
 
-    def publish(self, version: str, entities: Iterable[kg.Entity], edges: Iterable[kg.Edge]) -> Build:
+    def publish(
+        self, version: str, entities: Iterable[kg.Entity], edges: Iterable[kg.Edge],
+        *, product_fields: Iterable[ProductField] = (),
+    ) -> Build:
         """KG-006 的完整快照发布入口。同版本只允许重放相同的有序输入。"""
         if not isinstance(version, str) or not version or version != version.strip():
             raise ValueError("构建版本不能为空或带首尾空白")
@@ -305,6 +339,23 @@ class GraphStore:
                 kg.validate_edge(edge, seen.keys())
                 _add_edge(conn, edge)
                 digest.update(json.dumps(astuple(edge), ensure_ascii=False).encode())
+
+            selected = set()
+            for field in product_fields:
+                source = field.evidence
+                key = kg.entity_key("lolibrary", source.ref)
+                if source.source_kind != "third_party" or key not in seen:
+                    raise ValueError(f"{source.location}: 缺少对应的第三方档案 {key}")
+                if field.status == "selected":
+                    if (key, field.name) in selected or source.review == "rejected" or field.parsed is None:
+                        raise ValueError(f"{source.location}: 重复或无效的商品字段 {field.name}")
+                    selected.add((key, field.name))
+                origin = _add_origin(conn, source, key=key)
+                conn.execute(
+                    "INSERT INTO product_fields(evidence_id, name, raw, parsed, status) VALUES (?, ?, ?, ?, ?)",
+                    (origin, field.name, json.dumps(field.raw), json.dumps(field.parsed), field.status),
+                )
+                digest.update(json.dumps(astuple(field), ensure_ascii=False).encode())
 
             identity = (kg.SCHEMA_VERSION, self.scope, digest.hexdigest())
             previous = conn.execute(

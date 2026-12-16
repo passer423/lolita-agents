@@ -1,0 +1,5 @@
+{"slug":"demo-pink","ok":true,"release_year":"2024","colors":["Pink","White"],"original_price":"","measurements":[]}
+{"slug":"demo-black","ok":true,"release_year":"2021","colors":["Black"],"original_price":"¥12,300 JPY","measurements":[["Bust","88–94 cm"],["Bust","L: 100cm"]]}
+{"slug":"demo-failed","ok":false,"error":"timeout","release_year":"2021","colors":["Pink"],"original_price":"USD 12.00"}
+{"slug":"demo-orphan","ok":true,"brand":"AP","category":"JSK","release_year":"2024"}
+{"slug":"demo-scope","ok":true,"original_price":"CN¥399"}

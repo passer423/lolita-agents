@@ -205,9 +205,10 @@ def test_failed_upgrade_rolls_back_ddl_rows_and_version_then_can_upgrade(app, mo
         old = store.publish("v1-data", [A, B], [LINK])
 
     with monkeypatch.context() as broken:
-        broken.setattr(kg_store, "DB_VERSION", 3)
+        next_version = kg_store.DB_VERSION + 1
+        broken.setattr(kg_store, "DB_VERSION", next_version)
         broken.setattr(kg_store, "_MIGRATIONS", (*kg_store._MIGRATIONS, ("DELETE FROM edges", "INVALID SQL")))
-        with pytest.raises(RuntimeError, match="升级到 v3 失败") as failure:
+        with pytest.raises(RuntimeError, match=f"升级到 v{next_version} 失败") as failure:
             store.initialize()
         assert isinstance(failure.value.__cause__, sqlite3.OperationalError)
 
@@ -217,6 +218,7 @@ def test_failed_upgrade_rolls_back_ddl_rows_and_version_then_can_upgrade(app, mo
         assert conn.execute("SELECT count(*) FROM edges").fetchone()[0] == 1
     with store.read() as reader:
         assert reader.build == old and reader.edges(A.key) == (LINK,)
+        assert reader.product_fields("lolibrary:absent") == ()
     with pytest.raises(RuntimeError, match="版本 1"):
         store.publish("too-early", [A], [])
 
