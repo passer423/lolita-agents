@@ -1,0 +1,15 @@
+{"version":2,"terms":[
+  {"id":"pet","term":"裙撑","match":["Petticoat"],"kb_ref":"term-demo-support#0","relations":{"aline":"类型","bell":"类型","pants":"搭配"},"aliases":["蓬裙内撑"]},
+  {"id":"aline","term":"A字撑","match":["A撑"],"kb_ref":"term-demo-support#0","relations":{"bell":"对比"}},
+  {"id":"bell","term":"钟形撑","match":["灯笼","钟撑"],"kb_ref":"term-demo-support#0","relations":{"ring":"参见"}},
+  {"id":"pants","term":"灯笼裤","match":["灯笼","Bloomers"],"kb_ref":"term-demo-pants#0","relations":{"shorts":"易混淆"}},
+  {"id":"shorts","term":"安全裤","match":["内搭短裤"],"kb_ref":"term-demo-pants#0","relations":{}},
+  {"id":"ring","term":"软圈","match":["软骨圈"],"kb_ref":"term-demo-ring#0","relations":{"frame":"属于"}},
+  {"id":"frame","term":"撑圈","match":["裙骨"],"kb_ref":"term-demo-ring#0","relations":{"fold":"参见"}},
+  {"id":"fold","term":"折叠法","match":["收撑法"],"kb_ref":"term-demo-ring#0","relations":{}},
+  {"id":"jsk","term":"JSK","match":["Jumper Skirt","无袖裙"],"kb_ref":"term-demo-dress#0","relations":{"op":["对比","易混淆"],"blouse":"搭配"}},
+  {"id":"op","term":"OP","match":["One Piece","有袖裙"],"kb_ref":"term-demo-dress#0","relations":{"sleeve":"参见"}},
+  {"id":"blouse","term":"衬衫","match":["Blouse"],"kb_ref":"term-demo-top#0","relations":{},"related":["collar"]},
+  {"id":"collar","term":"领型","match":["衣领"],"kb_ref":"term-demo-top#0","relations":{}},
+  {"id":"sleeve","term":"泡泡袖","match":["蓬袖"],"kb_ref":"term-demo-sleeve#0","relations":{}}
+]}

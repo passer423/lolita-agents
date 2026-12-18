@@ -1,0 +1,17 @@
+{"slug":"demo-cn","ok":true,"release_year":2024,"colors":["Pink"]}
+{"slug":"demo-star","ok":true,"release_year":2025,"colors":["Red"]}
+{"slug":"demo-lace","ok":true,"release_year":2019,"colors":["Black"]}
+{"slug":"demo-rose","ok":true,"release_year":2025,"colors":[]}
+{"slug":"demo-ink","ok":true,"release_year":null,"colors":["Navy"]}
+{"slug":"demo-veil","ok":true,"release_year":2023,"colors":[]}
+{"slug":"demo-frost","ok":true,"release_year":2022,"colors":["White"],"product_number":"BAD"}
+{"slug":"demo-mist","ok":false,"release_year":2022,"colors":["Pink"],"error":"timeout"}
+{"slug":"demo-cloud","ok":true,"release_year":2023,"colors":["White"]}
+{"slug":"demo-iris","ok":true,"release_year":2021,"colors":["Ivory","Navy"]}
+{"slug":"demo-dawn","ok":true,"release_year":2024,"colors":["Pink"]}
+{"slug":"demo-sea","ok":true,"release_year":2023,"colors":["Sax","Navy"]}
+{"slug":"demo-night","ok":true,"release_year":2024,"colors":["Black","Wine"],"motif":["Star"]}
+{"slug":"demo-snow","ok":true,"release_year":2021,"colors":["Pink","White"]}
+{"slug":"demo-moon-op","ok":true,"release_year":2024,"colors":["Pink"]}
+{"slug":"demo-moon24","ok":true,"release_year":2024,"colors":["Pink","White"],"original_price":""}
+{"slug":"demo-moon21","ok":true,"release_year":2021,"colors":["Black"],"original_price":"JPY 18000"}

@@ -1,0 +1,5 @@
+{"brands":[
+  {"id":"ap","name":"Angelic Pretty","region":"JP","aliases":["AP","安琪"]},
+  {"id":"iw","name":"Innocent World","region":"JP","aliases":["IW","无辜世界"]},
+  {"id":"cn-demo","name":"CN Demo","region":"CN","aliases":["安琪"]}
+]}
