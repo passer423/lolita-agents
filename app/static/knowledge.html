@@ -1,105 +1,83 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f0ec">
 <title>术语图谱与商品档案</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#faf7f4;color:#382633;font:16px/1.7 system-ui}
-main{max-width:860px;margin:auto;padding:32px 5vw}a,small{color:#83405e}h1{font:700 28px serif}
-form,nav,.path{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-input,button,select{font:inherit;color:inherit;border:1px solid #ddcbd1;background:white;border-radius:12px;padding:7px 12px}
-input{flex:1;min-width:160px}button{cursor:pointer}button:hover,form button,.active{background:#773653;color:white}
-nav button{font-size:14px;padding:4px 10px}article{background:white;padding:18px;margin:14px 0;border-radius:14px}
-.path{margin:10px 0}.path span{font-size:14px;color:#81435f}p{white-space:pre-line;overflow-wrap:anywhere}summary{cursor:pointer}
-</style>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/knowledge.css">
+<script src="/knowledge.js" defer></script>
+</head>
+<body>
 <main>
-<a href="/">← 回到问答</a>
-<h1>术语图谱与商品档案</h1>
-<form><input aria-label="查询" maxlength="120" required value="裙撑">
-<select aria-label="关系深度"><option value="1">一跳</option><option value="2">两跳</option><option value="0">仅释义</option></select>
-<button>查询</button></form>
-<p>试试下列查询，点击关系中的词条可以继续探索。</p>
-<nav id="samples"></nav>
-<section aria-live="polite"></section>
-<details><summary>浏览全部术语</summary><nav id="all"></nav></details>
+  <header>
+    <a href="/">← 回到问答</a>
+    <button id="browse">浏览全部术语</button>
+  </header>
+  <div class="intro">
+    <h1><svg aria-hidden="true" viewBox="0 0 40 40" width="40" height="40">
+      <path d="M8 10 20 22 33 8M20 22 9 33M20 22 34 31" stroke="currentColor" stroke-width="2"/>
+      <g fill="currentColor"><circle cx="8" cy="10" r="4"/><circle cx="33" cy="8" r="5"/>
+      <circle cx="9" cy="33" r="4"/><circle cx="34" cy="31" r="3"/><circle cx="20" cy="22" r="6"/></g>
+    </svg>术语图谱与商品档案</h1>
+    <form role="search">
+      <input type="search" aria-label="查询" maxlength="120" required value="裙撑" placeholder="输入术语，或品牌、品类和筛选条件">
+      <button class="primary">查询</button>
+    </form>
+  </div>
+  <nav id="samples" aria-label="示例查询"><span>试一试</span></nav>
+  <div class="controls">
+    <button id="back" disabled>← 上一步</button>
+    <div id="depth" role="group" aria-label="关系深度">
+      <button data-depth="1">一跳</button><button data-depth="2">两跳</button><button data-depth="0">仅释义</button>
+    </div>
+    <select id="year" aria-label="筛选当前结果的年份" hidden></select>
+    <select id="relation" aria-label="按关系过滤" hidden></select>
+    <a href="#list" id="skip" hidden>文字列表 ↓</a>
+  </div>
+  <div id="status" role="status"></div>
+  <div id="result" hidden>
+    <div id="picker" hidden>
+      <span id="count"></span>
+      <select id="record" aria-label="当前档案"></select>
+    </div>
+    <div class="workspace">
+      <section class="canvas" aria-label="节点关系图">
+        <div class="bar">
+          <strong id="stats"></strong>
+          <div class="zoom">
+            <button id="minus" aria-label="缩小">−</button>
+            <button id="reset" aria-label="重置缩放和布局" title="重置缩放和布局">100%</button>
+            <button id="plus" aria-label="放大">+</button>
+          </div>
+        </div>
+        <div id="port" tabindex="0" role="region" aria-label="方向键平移画布，聚焦节点后按 Shift 加方向键移动节点">
+          <div id="bounds">
+            <div id="scene">
+              <svg aria-hidden="true">
+                <defs><marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5">
+                  <path d="M0 0 7 3.5 0 7Z" fill="#99516b"/>
+                </marker></defs>
+                <g id="lines"></g>
+              </svg>
+              <div id="nodes"></div>
+            </div>
+          </div>
+        </div>
+        <div class="guide">
+          <select id="route" aria-label="高亮关联路径" hidden></select>
+          <span id="hint"></span>
+        </div>
+      </section>
+      <aside id="detail" aria-label="节点详情" tabindex="-1"></aside>
+    </div>
+    <section id="list" tabindex="-1"></section>
+  </div>
+  <dialog aria-label="术语目录">
+    <header><strong>全部术语</strong><button id="close">关闭</button></header>
+    <nav id="all" aria-label="选择术语"></nav>
+  </dialog>
 </main>
-<script>
-const $=s=>document.querySelector(s), out=$('section')
-function el(tag,text,parent){
-  const node=document.createElement(tag)
-  node.textContent=text
-  parent.append(node)
-  return node
-}
-function choose(word,parent){
-  const b=el('button',word,parent)
-  b.onclick=()=>{ $('input').value=word; search(); window.scrollTo(0,0) }
-}
-let generation=0
-async function search(){
-  const current=++generation
-  const q=$('input').value.trim()
-  if(!q){out.textContent='请输入术语或商品筛选条件';return}
-  out.textContent='正在查询…'
-  try{
-    const res=await fetch('/api/kb/graph?'+new URLSearchParams({q,depth:$('select').value}))
-    const data=await res.json()
-    if(!res.ok) throw Error(res.status===401?'请返回问答页登录后再查询。':data.detail||'查询失败，请稍后再试。')
-    if(current!==generation)return
-    out.replaceChildren()
-    if(data.message){out.textContent=data.message;return}
-    el('small',data.version?'快照 '+data.version.slice(0,16):'尚未发布整图，使用本机源文件。',out)
-    if(data.items){
-      el('p','本地档案匹配 '+data.items.length+' 条，仅统计满足条件的记录，未命中不能证明未发售。',out)
-      for(const item of data.items){
-        const card=el('article','',out)
-        el('small',[item.brand,item.category,item.year].filter(Boolean).join(' → '),card)
-        el('h3',item.title,card)
-        el('p','配色　'+(item.colors.join('、')||'未记录'),card)
-        const detail=el('details','',card)
-        el('summary','查看字段与来源',detail)
-        for(const {path,evidence} of item.paths){
-          el('p',path[1]+'　'+path[2]+'\n'+evidence.map(e=>e.location).join('、'),detail)
-        }
-        if(item.url.startsWith('https://lolibrary.org/')) el('a','查看原始档案',card).href=item.url
-      }
-      return
-    }
-    if(!data.nodes.length){out.textContent='没有匹配的术语。可浏览下方词表，或按示例输入品牌、品类与年份或配色。';return}
-    const names=new Map(data.nodes.map(n=>[n.id,n.name]))
-    for(const {path,evidence} of data.paths){
-      if(path.length===1)continue
-      const row=el('div','',out)
-      row.className='path'
-      path.forEach((part,i)=>{
-        if(i%2) el('span','─ '+part+' →',row)
-        else if(part.startsWith('term:')) choose(names.get(part.slice(5)),row)
-        else el('strong',names.get(part),row)
-      })
-      const detail=el('details','',row)
-      el('summary','证据',detail)
-      evidence.forEach((origins,i)=>el('p','第 '+(i+1)+' 跳　'+origins.map(e=>e.location).join('、'),detail))
-    }
-    // 两个查询词之间的直接关系不属于从根集合向外扩展的最短路径。
-    const roots=new Set(data.nodes.filter(n=>n.depth===0).map(n=>n.id))
-    for(const e of data.edges){
-      if(!roots.has(e.source)||!roots.has(e.target))continue
-      el('p',names.get(e.source)+' ─ '+e.label+' → '+names.get(e.target),out)
-    }
-    for(const n of data.nodes){
-      const card=el('article','',out)
-      el('strong',n.name,card)
-      el('small','　'+(n.depth?n.depth+' 跳':'查询词')+'　'+n.ref,card)
-      el('p',n.text||'暂缺释义',card)
-    }
-  }catch(err){if(current===generation)out.textContent=err.message}
-}
-$('form').onsubmit=e=>{e.preventDefault();search()}
-$('select').onchange=search
-for(const q of ['裙撑','补货和再贩','JSK','AP 粉色 JSK','AP 2021年粉色 JSK','AP、IW 2021–2026年黑色或粉色 JSK'])choose(q,$('#samples'))
-fetch('/api/kb/graph').then(r=>r.json()).then(data=>{
-  for(const t of data.terms||[])choose(t,$('#all'))
-}).catch(()=>{$('#all').textContent='暂时无法获取目录'})
-search()
-</script>
+</body>
 </html>
