@@ -396,13 +396,14 @@ curl http://127.0.0.1:8787/api/health
 
 - 不传 q 返回词表。q=裙撑 时，depth=0 仅读释义，1 返回直接关系，2 再走一层。节点按词条 ID 去重。
 - 试问「补货和再贩有什么区别」「裙撑有哪些相关术语」。聊天的 own 通道对跨文档比较读取目标词条，对明确的关系题补充一跳邻居。单词定义继续走原检索。
-- 试查「AP 2021年粉色 JSK」。指定一个品牌、JSK/OP/SK，以及年份或已支持的配色。按 slug 关联本地目录和详情，同一条记录必须满足全部条件。页面列出全部命中，聊天的 lolibrary 通道保留返回条数上限。没有命中不能证明未发售。
+- 试查「AP 粉色 JSK」「AP 2021年粉色 JSK」「AP、IW 2021–2026年黑色或粉色 JSK 和 OP」。指定品牌和 JSK、OP 或 SK，同字段多选取并集，跨字段取交集，年份含两端。每条命中只使用该 slug 的字段。页面按 slug 完整返回，聊天展示总数和前几条。空集不能证明未发售。
+- 试问「裙撑的最短两跳路径有哪些」。图谱页选择两跳可以展开每条路径的逐跳来源。明确的清单和路径问题直接按本地证据编号作答，单词定义仍走原来的引用筛选。
 - 新增词条时，在 content/terms/lolita_terms.json 写入唯一 id、match、aliases、kb_ref。relations 使用目标 ID 到关系名称的映射，类型的反向为属于，对比等为双向，旧 related 作为普通相关关系。释义放入 content/kb 下，沿用现有头部格式。运行 python scripts/build_kb_index.py 更新问答索引，已启动的服务可加 --notify。
 
-术语图按请求在内存构建，商品查询采用结构化过滤。当前不从商品标题推断图案、风格或跨版本同款关系。
+[KG-007 查询与验收](archive/kg-007/handoff.md) 说明请求格式、来源、错误、回退和评测差异。图谱页和问答读取 KG-006 生效快照。已有库未通过验证时停止查询。未建库的旧部署可读取本机源文件，响应中 version 为空。请在更新词典、引用文档或商品档案后重新构建整图。
 
 [KG-003 实体与关系规范 1.1](docs/kg-schema.md) 记录内部键、旧字段映射、多关系写法、来源要求与可运行样例。
-[KG-004 图谱存储与恢复](docs/kg-storage.md) 说明独立 SQLite 库的整批发布、快照读取和回滚步骤。当前在线检索仍使用内存图。
+[KG-004 图谱存储与恢复](docs/kg-storage.md) 说明独立 SQLite 库的整批发布、快照读取和回滚步骤。
 [KG-005 商品档案导入](docs/kg-lolibrary.md) 说明按 slug 对账、字段选取和合成样例。运行 `python -m app.agent.kg_lolibrary` 只读核对，附加 `--write` 写入本地独立商品图。
-[KG-006 离线整图构建](docs/kg-build.md) 在一次事务内发布词典、受控词表、商品档案和证据。先运行 `python -m app.agent.kg_build check`，核对清单后运行 `python -m app.agent.kg_build build` 和 `python -m app.agent.kg_build verify`。缺少本机商品数据时使用独立的 `--terms-only` 模式。当前线上读取路径不变。
+[KG-006 离线整图构建](docs/kg-build.md) 在一次事务内发布词典、受控词表、商品档案和证据。先运行 `python -m app.agent.kg_build check`，核对清单后运行 `python -m app.agent.kg_build build` 和 `python -m app.agent.kg_build verify`。缺少本机商品数据时使用独立的 `--terms-only` 模式。
 [KG-002 四类受控词表](content/ontology/README.md) 列出标准 ID、来源和待消歧名称。运行 `python -m app.agent.ontology` 可校验数据并查看分类计数及冲突清单。

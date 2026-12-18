@@ -10,6 +10,7 @@ from app.services import lolibrary_backfill
 
 
 def neighborhood(text, app, depth=1):
+    """旧版内存视图，仅用于 KG-009 基线与旧词库兼容。"""
     loaded = terms.load_dictionary(app)
     dictionary = {t.key: t for t in loaded.terms}
     adj = defaultdict(list)
@@ -58,7 +59,9 @@ def term_hits(text, app):
     expand = bool(re.search("相关|关联|关系|易混淆", text))
     if not expand and len({m.term.kb_ref for m in matches}) < 2:
         return []
-    graph = neighborhood(text, app, int(expand))
+    from app.agent.kg_query import query
+
+    graph = query(text, app, int(expand), product=False)
     names = {n["id"]: n["name"] for n in graph["nodes"]}
     hits = {}
     for n in graph["nodes"]:
@@ -95,6 +98,7 @@ CATEGORIES = {"JSK": "JSK", "OP": "OP", "SK": "Skirt", "半身裙": "Skirt"}
 
 
 def filters(text, app):
+    """KG-009 冻结的单选解析器。在线查询使用 kg_query.query。"""
     from app.agent.dress import load_brands
 
     text = unicodedata.normalize("NFKC", text).strip()

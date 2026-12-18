@@ -74,23 +74,30 @@ def _sources(app: AppSettings, terms_only: bool) -> dict[Path, str]:
 
 
 def _documents(app, dictionary, vocab):
+    return read_documents(app, (t.kb_ref for t in dictionary.terms), vocab.sources)[0]
+
+
+def read_documents(app, refs, sources):
+    """返回同一批读取的摘要和正文，避免查询校验后重新开文件。"""
+    bodies = {}
     documents = {}
-    for t in dictionary.terms:
-        name = t.kb_ref.partition("#")[0]
+    for ref in dict.fromkeys(refs):
+        name = ref.partition("#")[0]
         path = app.kb_dir / f"{name}.md"
         raw = path.read_text(encoding="utf-8")
         meta, body = split_front_matter(raw)
         if meta.get("id") != name or not meta.get("source") or not body or "---" not in raw.splitlines():
             raise ValueError(f"{path}: 术语引用、来源或正文无效")
+        bodies[ref] = body
         documents[f"kb/{name}.md"] = hashlib.sha256(raw.encode()).hexdigest()
-    for name, source in vocab.sources.items():
+    for name, source in sources.items():
         if source.startswith(("https://", "http://")):
             continue
         path = (app.content_dir / source).resolve()
         if not path.is_relative_to(app.content_dir.resolve()) or not path.is_file():
             raise ValueError(f"ontology/sources.json[{name}]: 本地来源无效 {source}")
         documents[source] = hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()
-    return documents
+    return documents, bodies
 
 
 def _product_report(batch):

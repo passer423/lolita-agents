@@ -314,6 +314,10 @@ def _search_own(text: str, ctx: RecallContext, *, gate_text: str = "") -> list[d
 def _recall_own(
     question: str, ctx: RecallContext, query: str = "", limit: int | None = None
 ) -> list[dict]:
+    from app.agent.kg_answer import lookup
+
+    if result := lookup(question, ctx.settings, only="own"):
+        return result["evidence"]
     hits = knowledge.term_hits(question, ctx.settings) or _search_own(query or question, ctx, gate_text=question or query)
     return _kb_evidence("own", hits, limit)
 
@@ -537,26 +541,10 @@ def load_catalog(ctx: RecallContext) -> list[dict]:
 def _recall_lolibrary(
     question: str, ctx: RecallContext, query: str = "", limit: int | None = None
 ) -> list[dict]:
-    fields = knowledge.filters(question, ctx.settings)
-    if fields:
-        matches = knowledge.products(fields, ctx)
-        return [
-            {
-                "channel": "lolibrary",
-                "source_kind": CHANNEL_SOURCE_KIND["lolibrary"],
-                "ref": item["slug"],
-                "title": item["title"],
-                "text": _clip(
-                    f"本地档案符合条件共 {len(matches)} 条，展示前 {min(len(matches), LOLIBRARY_TOP_K)} 条。"
-                    f"{item['brand']} {item['title']}，品类 {item['category']}，"
-                    f"发售年份 {item['year'] or '未知'}，配色 {', '.join(item['colors']) or '未知'}",
-                    limit,
-                ),
-                "url": item["url"],
-                "retriever": "knowledge_graph",
-            }
-            for item in matches[:LOLIBRARY_TOP_K]
-        ]
+    from app.agent.kg_answer import lookup
+
+    if result := lookup(question, ctx.settings, only="lolibrary"):
+        return result["evidence"]
     brand_targets, text = _brand_targets(query or question, ctx.settings)
     # 别名已经展开成品牌全称，不能再当文本词打分（"ap" 会命中 "Cape"）。
     terms = [t for t in _query_terms(text) if t not in BRAND_ALIASES]

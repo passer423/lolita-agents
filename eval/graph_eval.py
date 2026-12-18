@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
+import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from app.agent import channels, kg_build, knowledge
+from app.agent import channels, kg_build, kg_query, knowledge
 from app.config import AppSettings, settings
 from eval.graph_cases import COUNTS, DEPTH, FIXTURE, GOLDEN_SHA, ROOT, VERSION, Case, load_golden
 
@@ -22,6 +24,11 @@ CONTROLS = [
     ("VM 2026年 SK", 6, "4928ae1ba3af071d273b0d6e81e94222d437a2aaf03c375d2ed2797f7da9129d"),
     ("Baby 2026年 JSK", 7, "052df1b40fde6af193f1269751846c0bc04a1b740d1bcb053a7a507302f25a94"),
     ("AP 1990年 JSK", 0, hashlib.sha256(b"").hexdigest()),
+]
+# KG-007 另从本机两份 JSONL 按 slug 求交，独立于旧版五组和冻结题集。
+PINK_CONTROLS = [
+    ("AP 粉色 JSK", 3, "b3773212e855e96f9bec08754a667d10843732fc07108938b35986429d05fb0e"),
+    ("AP 2021年粉色 JSK", 1, "a751e19ca14af46c150a57b9cc9a4e32cd7ed16591dd75f6c445810774f3d987"),
 ]
 METRICS = {"exact": "集合完全匹配", "path": "路径正确", "cite": "证据命中"}
 STATUS = {
@@ -88,6 +95,30 @@ def legacy(query, depth, app):
     return _products(knowledge.products(fields, channels.RecallContext(app)))
 
 
+def published(query, depth, app):
+    """仅投影线上查询返回的路径，不读取答案或源文件补齐证据。"""
+    try:
+        result = kg_query.query(query, app, depth if depth is not None else 1)
+    except kg_query.Unsupported:
+        return None
+    if depth is None:
+        if "items" not in result:
+            return None
+        items = result["items"]
+        return Answer(
+            ["lolibrary:" + item["slug"] for item in items],
+            [p["path"] for item in items for p in item["paths"]],
+            {"lolibrary:" + item["slug"]: item["url"] for item in items if item["url"]},
+        )
+    paths = [p["path"] for p in result["paths"] if len(p["path"]) == 2 * depth + 1]
+    nodes = result["nodes"]
+    return Answer(
+        sorted({path[-1] for path in paths}),
+        sorted(paths),
+        {"term:" + n["id"]: n["ref"] for n in nodes if n["text"] and n["ref"]},
+    )
+
+
 def ask(query, depth, app, runner):
     try:
         answer = runner(query, depth, app)
@@ -128,7 +159,7 @@ def evaluate(cases, app, runner=legacy):
     return rows
 
 
-def local_controls(app):
+def local_controls(app, runner=legacy):
     # 同时锁住活动库和旧版实际读取的源文件。缺库时避免 SQLite 新建空文件。
     try:
         if not app.graph_db_path.is_file():
@@ -146,16 +177,22 @@ def local_controls(app):
     except Exception as exc:
         failure = "error", type(exc).__name__
     results = []
-    for query, count, digest in CONTROLS:
+    checks = CONTROLS + PINK_CONTROLS if runner is published else CONTROLS
+    for query, count, digest in checks:
         if failure:
             status, detail = failure
             matched, size = False, None
         else:
-            status, answer, detail = ask(query, None, app, legacy)
+            status, answer, detail = ask(query, None, app, runner)
             slugs = sorted({key.removeprefix("lolibrary:") for key in answer.entities})
             size = len(slugs)
             actual = hashlib.sha256("\n".join(slugs).encode()).hexdigest()
             matched = status in ("ok", "no_result") and size == count and actual == digest
+            if runner is published:
+                matched = matched and all(
+                    answer.evidence.get("lolibrary:" + slug) == f"https://lolibrary.org/items/{slug}"
+                    for slug in slugs
+                )
             if status == "ok" and not matched:
                 status = "mismatch"
         results.append(
@@ -171,9 +208,9 @@ def local_controls(app):
     return results
 
 
-def report(rows, controls):
+def report(rows, controls, *, current=False):
     lines = [
-        "# KG-009 图谱评测 · 旧版 knowledge 查询",
+        "# KG-007 持久化查询 · KG-009 同题对照" if current else "# KG-009 图谱评测 · 旧版 knowledge 查询",
         "",
         "旧版查询基准提交为 `a47701847a385205585e01b91979f6c286dc7416`。运行时使用当前工作树的查询代码。",
         "",
@@ -218,9 +255,10 @@ def report(rows, controls):
     if controls is None:
         lines.append("未运行。加 `--local` 核验本机快照与源文件。")
     else:
+        comparison = "核对 slug 集合及逐条原链接" if current else "只比较来源 slug 集合"
         lines.extend(
             [
-                f"JP 版本 `{LOCAL_VERSION}`。只比较来源 slug 集合。空集只说明本快照无命中。",
+                f"JP 版本 `{LOCAL_VERSION}`。{comparison}。空集只说明本快照无命中。",
                 "",
                 "| 问题 | 预期数 | 返回数 | 状态 | 集合完全匹配 |",
                 "|---|---:|---:|---|---|",
@@ -236,6 +274,7 @@ def report(rows, controls):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--published", action="store_true", help="隔离发布同一快照并运行 KG-007 查询")
     parser.add_argument("--local", action="store_true", help="另跑本机 KG-006 真实商品对照")
     parser.add_argument("--out", type=Path, help="指定新目录，默认写 eval/reports/graph-时间戳")
     args = parser.parse_args(argv)
@@ -245,14 +284,23 @@ def main(argv=None):
         kg_build.run("check", app, version=VERSION)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    rows = evaluate(cases, app)
-    controls = local_controls(settings) if args.local else None
+    if args.published:
+        reports = ROOT / "reports"
+        reports.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=reports, prefix="kg007-") as tmp:
+            shutil.copytree(FIXTURE / "lolibrary", Path(tmp) / "lolibrary")
+            isolated = app.model_copy(update={"data_dir": Path(tmp)})
+            kg_build.run("build", isolated, version=VERSION)
+            rows = evaluate(cases, isolated, runner=published)
+    else:
+        rows = evaluate(cases, app)
+    controls = local_controls(settings, published if args.published else legacy) if args.local else None
     out = args.out or ROOT / "reports" / datetime.now().strftime("graph-%Y%m%d-%H%M%S-%f")
     out.mkdir(parents=True, exist_ok=False)
     with (out / "results.jsonl").open("w", encoding="utf8") as handle:
         for row in rows:
             print(json.dumps(row, ensure_ascii=False, separators=(",", ":")), file=handle)
-    (out / "report.md").write_text(report(rows, controls), encoding="utf8")
+    (out / "report.md").write_text(report(rows, controls, current=args.published), encoding="utf8")
     print(out / "report.md")
     return int(any(r["status"] in ("error", "missing_data") for r in rows + (controls or [])))
 

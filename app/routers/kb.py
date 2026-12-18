@@ -98,13 +98,11 @@ def rebuild_kb(request: Request, payload: RebuildIn | None = None):
 @router.get("/graph")
 def knowledge_graph(q: str = "", depth: int = 1):
     """本地只读子图，空查询返回词条目录。"""
-    from app.agent import channels, knowledge, terms
+    from app.agent import kg_query
 
-    if len(q) > 120 or depth not in (0, 1, 2):
-        raise HTTPException(422, "查询限 120 字，深度为 0、1 或 2")
-    if not q.strip():
-        return {"terms": [term.term for term in terms.load_terms(settings)]}
-    fields = knowledge.filters(q, settings)
-    if fields:
-        return {"filters": fields, "items": knowledge.products(fields, channels.RecallContext(settings))}
-    return knowledge.neighborhood(q, settings, depth)
+    try:
+        return kg_query.query(q, settings, depth)
+    except kg_query.Unsupported as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except kg_query.Unavailable as exc:
+        raise HTTPException(503, str(exc)) from exc

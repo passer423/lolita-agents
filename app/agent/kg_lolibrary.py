@@ -240,6 +240,16 @@ def import_lolibrary(app: AppSettings = settings, *, vocabulary: ontology.Vocabu
     """只返回构建材料。输入文件缺失时抛出 OSError，防止误发空批次。"""
     catalog = _read(app.lolibrary_catalog_path)
     details = _read(path_for(app), details=True)
+    return _batch(app, catalog, details, vocabulary)
+
+
+def catalog_only(app: AppSettings) -> ProductBatch:
+    """旧部署还没有详情文件时，仅在查询中使用目录字段，不能用于整图发布。"""
+    catalog = _read(app.lolibrary_catalog_path)
+    return _batch(app, catalog, _Input({}, set(), {}), None)
+
+
+def _batch(app, catalog, details, vocabulary):
     left, right = catalog.rows.keys(), details.rows.keys()
     report = {
         "scope": app.brand_scope,

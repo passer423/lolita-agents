@@ -155,7 +155,7 @@ def validate_edge(edge: Edge, keys: Set[str]) -> None:
         raise ValueError(f"{location}: related 只能声明相关")
 
 
-def traversal_edges(edges: Iterable[Edge]) -> Iterator[Edge]:
+def traversal_edges(edges: Iterable[Edge], *, all_origins: bool = False) -> Iterator[Edge]:
     """从已校验的声明派生浏览边。反向沿用原证据，优先级按无序节点对判断。"""
     active = [edge for edge in edges if edge.evidence.review != "rejected"]
     explicit = {frozenset((e.source, e.target)) for e in active if not e.legacy_related}
@@ -169,6 +169,6 @@ def traversal_edges(edges: Iterable[Edge]) -> Iterator[Edge]:
             (edge.source, edge.target, edge.label),
             (edge.target, edge.source, reverse),
         ):
-            if label and (source, target, label) not in seen:
+            if label and (all_origins or (source, target, label) not in seen):
                 seen.add((source, target, label))
                 yield replace(edge, source=source, target=target, label=label)

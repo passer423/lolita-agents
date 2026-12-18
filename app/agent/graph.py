@@ -78,6 +78,7 @@ from app.agent import (
     dress_name_tool,
     fit,
     history_memory,
+    kg_answer,
     long_memory,
     routing,
     trace,
@@ -1347,7 +1348,7 @@ def _finish(
         "evidence": _numbered(evidence),
         "steps": steps,
         "stopped_reason": state.get("stopped_reason", ""),
-        "follow_suggestion": _follow_suggestion(question, state, evidence, ctx),
+        "follow_suggestion": None if state.get("graph_query") else _follow_suggestion(question, state, evidence, ctx),
         "dress": state.get("dress_profile") or None,
         "citation_coverage": _citation_coverage(writer),
         "conflict_diagnostics": conflict_block,
@@ -1394,6 +1395,24 @@ def _history_for_context(
     return ([memory] + turns) if memory else turns
 
 
+def _graph_reply(question, ctx, planner, writer, turns, started):
+    result = kg_answer.lookup(question, ctx.settings)
+    if result is None:
+        return None
+    evidence = _normalize(result["evidence"], limit=ctx.settings.evidence_max_items)
+    lines = [result["message"]]
+    for i, item in enumerate(evidence, 1):
+        lines.extend(f"{line} [{i}]" for line in item["text"].splitlines())
+    elapsed = int((time.perf_counter() - started) * 1000)
+    step = {"kind": "recall", "channel": result["channel"], "evidence": len(evidence),
+            "empty": not evidence, "ms": elapsed, "total": result["total"],
+            "status": result["status"], "version": result["version"]}
+    state = {"answer": "\n".join(lines), "evidence": evidence, "steps": [step],
+             "stopped_reason": "" if evidence else result["status"], "graph_query": True}
+    return _finish(question, state, ctx=ctx, planner=planner, writer=writer,
+                   history=turns, duration_ms=elapsed)
+
+
 def run(
     question: str,
     *,
@@ -1435,6 +1454,8 @@ def run(
             duration_ms=int((time.perf_counter() - started) * 1000),
             route=None,
         )
+    if reply := _graph_reply(question, ctx, planner, writer, turns, started):
+        return reply
     # 路由在召回之前定：规则判不出来时可能有一次极小判断，它也吃整体预算。
     route = routing.decide(question, ctx.settings)
     progress = _Progress()
@@ -1520,6 +1541,15 @@ def stream(
         payload["citation_problems"] = []
         payload["invalid_citations"] = []
         yield {"type": "final", **payload}
+        return
+    if reply := _graph_reply(question, ctx, planner, writer, turns, started):
+        if stop is not None and stop.is_set():
+            return
+        yield {"type": "step", **reply["steps"][0]}
+        yield {"type": "delta", "text": reply["answer"]}
+        reply["citation_problems"] = citation_problems(reply["answer"], len(reply["evidence"]))
+        reply["invalid_citations"] = invalid_citations(reply["answer"], len(reply["evidence"]))
+        yield {"type": "final", **reply}
         return
     # 与 run() 同一套路由；轻量判断也吃整体预算。
     route = routing.decide(question, ctx.settings)

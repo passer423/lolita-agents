@@ -38,7 +38,7 @@ def _decode(payload: str, version: str, scope: str, mode: str) -> Snapshot:
     return data
 
 
-def _active(view: GraphReader, mode: str) -> Snapshot:
+def active_snapshot(view: GraphReader, mode: str) -> Snapshot:
     build = view.build
     if build is None:
         raise ValueError("尚无生效快照")
@@ -100,7 +100,7 @@ def run(action: str, app: AppSettings = settings, *, terms_only=False, version: 
         if action == "history":
             return {**result, "active": previous.version if previous else None, "versions": view.versions()}
         if action == "verify":
-            current = _active(view, mode)
+            current = active_snapshot(view, mode)
             if version and previous.version != version:
                 raise ValueError(f"生效版本不符，当前为 {previous.version}")
             return {**result, "build": asdict(previous), "manifest": current.manifest}
@@ -115,7 +115,7 @@ def run(action: str, app: AppSettings = settings, *, terms_only=False, version: 
                 except ValueError:
                     result["warning"] = "原快照不可读，不报告版本差异"
         else:
-            old = _active(view, mode) if previous else None
+            old = active_snapshot(view, mode) if previous else None
         if action == "build" and previous and previous.version == version:
             return {
                 **result,
@@ -138,7 +138,7 @@ def run(action: str, app: AppSettings = settings, *, terms_only=False, version: 
     with store.read() as view:
         if view.build != build:
             raise RuntimeError("发布后生效版本已变化，请复核 history")
-        _active(view, mode)
+        active_snapshot(view, mode)
     return {
         **result,
         "build": asdict(build),
