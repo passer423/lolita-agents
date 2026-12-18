@@ -103,6 +103,11 @@ def _read(path: Path) -> TermDictionary:
         logger.warning("术语词典不是合法 JSON（不影响回答）：%s", exc)
         return TermDictionary()
 
+    return parse_dictionary(payload, str(path))
+
+
+def parse_dictionary(payload: object, path: str, *, strict: bool = False) -> TermDictionary:
+    """离线构建传入已校验字段的原始文档，使用稳定的相对位置，不读线上缓存。"""
     raw = payload.get("terms") if isinstance(payload, dict) else payload
     if not isinstance(raw, list):
         logger.warning("术语词典结构不对：期望 terms 列表")
@@ -144,6 +149,8 @@ def _read(path: Path) -> TermDictionary:
             try:
                 kg.validate_edge(edge, keys)
             except ValueError as exc:
+                if strict:
+                    raise
                 logger.warning("%s", exc)
                 continue
             edges.append(edge)

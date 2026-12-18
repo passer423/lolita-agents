@@ -236,7 +236,7 @@ def _brand_key(fields, aliases):
     return candidates.pop(), None
 
 
-def import_lolibrary(app: AppSettings = settings) -> ProductBatch:
+def import_lolibrary(app: AppSettings = settings, *, vocabulary: ontology.Vocabulary | None = None) -> ProductBatch:
     """只返回构建材料。输入文件缺失时抛出 OSError，防止误发空批次。"""
     catalog = _read(app.lolibrary_catalog_path)
     details = _read(path_for(app), details=True)
@@ -255,7 +255,8 @@ def import_lolibrary(app: AppSettings = settings) -> ProductBatch:
             "intersection": len(left & right) - 624,
         },
     }
-    vocabulary = ontology.load_vocabulary(app)
+    if vocabulary is None:
+        vocabulary = ontology.load_vocabulary(app)
     brands = {b.key: b for b in map(kg.brand_entity, dress.load_brands(app))}
     # 全表只用于区分范围外、未知与歧义。只有当前范围的节点可入图。
     registry = dress.load_brands(app.model_copy(update={"brand_scope": "all"}))

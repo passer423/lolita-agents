@@ -73,6 +73,12 @@ _MIGRATIONS = (
             name TEXT NOT NULL, raw TEXT NOT NULL, parsed TEXT NOT NULL, status TEXT NOT NULL
         )""",
     ),
+    (
+        """CREATE TABLE graph_snapshots (
+            version TEXT PRIMARY KEY NOT NULL REFERENCES builds(version),
+            payload TEXT NOT NULL, state_digest TEXT NOT NULL
+        )""",
+    ),
 )
 DB_VERSION = len(_MIGRATIONS)
 # 旧库仍可读节点和边。v3 新增的商品字段在旧快照中为空。
@@ -108,11 +114,54 @@ class ProductField:
     evidence: kg.Evidence
 
 
+def _encode(row: kg.Entity | kg.Edge | ProductField) -> bytes:
+    return json.dumps(astuple(row), ensure_ascii=False).encode()
+
+
+def input_digest(rows: Iterable[kg.Entity | kg.Edge | ProductField]) -> str:
+    """与 publish 相同的有序输入摘要，供离线预检和版本校验使用。"""
+    digest = hashlib.sha256()
+    for row in rows:
+        digest.update(_encode(row))
+    return digest.hexdigest()
+
+
 def _active(conn: sqlite3.Connection) -> Build | None:
     row = conn.execute(
         "SELECT version, kg_version, scope, digest, published_at FROM builds WHERE active = 1"
     ).fetchone()
     return Build(*row) if row else None
+
+
+def _state_digest(conn: sqlite3.Connection) -> str:
+    """校验实际落库内容（含派生索引值），不把历史条数、页布局或 WAL 写入摘要。"""
+    digest = hashlib.sha256()
+    for table, order in (
+        ("entities", "key"), ("aliases", "entity_key, position"), ("edges", "id"),
+        ("evidence", "id"), ("product_fields", "evidence_id"),
+    ):
+        digest.update(table.encode())
+        for row in conn.execute(f"SELECT * FROM {table} ORDER BY {order}"):
+            digest.update(json.dumps(tuple(row), ensure_ascii=False).encode())
+    return digest.hexdigest()
+
+
+def _check_manifest(conn: sqlite3.Connection, build: Build, payload: str) -> None:
+    """生效事务内核对清单，防止部分明细或证据未落库却被标成完整版本。"""
+    manifest = json.loads(payload)["manifest"]
+    if (manifest["kg_version"], manifest["scope"], manifest["digest"]) != (
+        build.kg_version, build.scope, build.digest
+    ):
+        raise ValueError("构建清单与实际写入的版本不一致")
+    expected = {
+        "entities": manifest["entities"],
+        "edges": manifest["edges"],
+        "evidence": manifest["evidence"]["total"],
+        "product_fields": manifest["evidence"]["fields"],
+    }
+    for table, count in expected.items():
+        if conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0] != count:
+            raise ValueError(f"{table} 实际条数与清单不一致")
 
 
 def _origin(row: sqlite3.Row) -> kg.Evidence:
@@ -129,6 +178,31 @@ class GraphReader:
     def __init__(self, conn: sqlite3.Connection, build: Build | None):
         self._conn = conn
         self.build = build
+
+    def versions(self) -> tuple[str, ...]:
+        """只列出有完整回放材料的版本。"""
+        if self._conn.execute("PRAGMA user_version").fetchone()[0] < 4:
+            return ()
+        return tuple(r[0] for r in self._conn.execute("SELECT version FROM graph_snapshots ORDER BY rowid"))
+
+    def snapshot(self, version: str, *, verify_active: bool = False) -> str:
+        if self._conn.execute("PRAGMA user_version").fetchone()[0] < 4:
+            raise ValueError("旧库没有回放材料，请先备份并核对原始输入")
+        row = self._conn.execute(
+            "SELECT payload, state_digest FROM graph_snapshots WHERE version=?", (version,)
+        ).fetchone()
+        if not row:
+            raise ValueError(f"无可回放的快照 {version}")
+        if verify_active:
+            if self.build is None or self.build.version != version:
+                raise ValueError(f"当前生效版本不是 {version}")
+            if self._conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("SQLite 完整性校验失败")
+            if self._conn.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("图谱存在悬空外键")
+            if _state_digest(self._conn) != row["state_digest"]:
+                raise ValueError("当前图谱落库摘要不符")
+        return row["payload"]
 
     def entity(self, key: str) -> kg.Entity | None:
         """按完整内部键还原节点。多来源时 Entity 带首条来源，全部来源见 origins。"""
@@ -318,12 +392,18 @@ class GraphStore:
 
     def publish(
         self, version: str, entities: Iterable[kg.Entity], edges: Iterable[kg.Edge],
-        *, product_fields: Iterable[ProductField] = (),
+        *, product_fields: Iterable[ProductField] = (), snapshot: str | None = None,
+        expected_active: Build | None = None,
     ) -> Build:
         """KG-006 的完整快照发布入口。同版本只允许重放相同的有序输入。"""
         if not isinstance(version, str) or not version or version != version.strip():
             raise ValueError("构建版本不能为空或带首尾空白")
         with self._connect("rw") as conn:
+            if snapshot is not None:
+                if _active(conn) != expected_active:
+                    raise ValueError("预检后生效版本已变化，请重新核对")
+            elif DB_VERSION >= 4 and conn.execute("SELECT 1 FROM graph_snapshots LIMIT 1").fetchone():
+                raise ValueError("已由整图构建器管理，禁止无快照覆盖")
             conn.execute("DELETE FROM edges")
             conn.execute("DELETE FROM entities")
             seen = {}
@@ -332,13 +412,13 @@ class GraphStore:
                 if node.kind == "brand" and self.regions is not None and node.region not in self.regions:
                     raise ValueError(f"{node.evidence.location}: {node.key} 超出品牌范围 {self.scope}")
                 _add_entity(conn, node, seen)
-                digest.update(json.dumps(astuple(node), ensure_ascii=False).encode())
+                digest.update(_encode(node))
             if not seen:
                 raise ValueError(f"构建 {version}: 不允许发布空图谱")
             for edge in edges:
                 kg.validate_edge(edge, seen.keys())
                 _add_edge(conn, edge)
-                digest.update(json.dumps(astuple(edge), ensure_ascii=False).encode())
+                digest.update(_encode(edge))
 
             selected = set()
             for field in product_fields:
@@ -355,7 +435,7 @@ class GraphStore:
                     "INSERT INTO product_fields(evidence_id, name, raw, parsed, status) VALUES (?, ?, ?, ?, ?)",
                     (origin, field.name, json.dumps(field.raw), json.dumps(field.parsed), field.status),
                 )
-                digest.update(json.dumps(astuple(field), ensure_ascii=False).encode())
+                digest.update(_encode(field))
 
             identity = (kg.SCHEMA_VERSION, self.scope, digest.hexdigest())
             previous = conn.execute(
@@ -372,4 +452,15 @@ class GraphStore:
             build = _active(conn)
             if build is None:
                 raise RuntimeError(f"构建 {version} 未生效")
+            if snapshot is not None:
+                _check_manifest(conn, build, snapshot)
+                state = _state_digest(conn)
+                if previous:
+                    saved = conn.execute(
+                        "SELECT payload, state_digest FROM graph_snapshots WHERE version=?", (version,)
+                    ).fetchone()
+                    if not saved or tuple(saved) != (snapshot, state):
+                        raise ValueError(f"历史快照或重放结果不一致 {version}")
+                else:
+                    conn.execute("INSERT INTO graph_snapshots VALUES (?, ?, ?)", (version, snapshot, state))
             return build

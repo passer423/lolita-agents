@@ -66,11 +66,11 @@ class Vocabulary:
         return {name: keys for name, keys in self.candidates.items() if name not in self.direct}
 
 
-def load_vocabulary(app: AppSettings = settings) -> Vocabulary:
+def load_vocabulary(app: AppSettings = settings, *, term_data: terms.TermDictionary | None = None) -> Vocabulary:
     """按 KG-003 建键和校验。新数据有误时拒绝整批加载，避免漏掉歧义项。"""
     root = app.content_dir / "ontology"
     sources = TypeAdapter(dict[Text, Text]).validate_json((root / "sources.json").read_bytes())
-    dictionary = {t.key: t for t in terms.load_terms(app)}
+    dictionary = {t.key: t for t in (term_data.terms if term_data is not None else terms.load_terms(app))}
     concepts = {}
     entities = {}
     edges = []
