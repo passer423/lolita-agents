@@ -1,0 +1,289 @@
+{
+  "date": "2026-12-22",
+  "branch": "main",
+  "base": "63189b217597dbbca29f5b19d630bfa9437afb84",
+  "code": "f7317149a3b90265d92a60b3c37657bc873f9bcd",
+  "upstream": "62bf023d2e9150be8b3d4d054b54aee2e9b90986",
+  "release": "可发布已验收的本地统计命令和现有 JP 查询能力。商品属性覆盖不完整。生产部署与开放式回答未验证。",
+  "tasks": [
+    {
+      "id": "KG-001",
+      "status": "通过",
+      "commit": "da0e3c2",
+      "scope": "100 条术语和 99 个引用，定义门禁通过",
+      "evidence": [
+        "../kg-001/handoff.md",
+        "../../tests/test_terms.py"
+      ]
+    },
+    {
+      "id": "KG-002",
+      "status": "通过",
+      "commit": "8d1f962",
+      "scope": "四类 34 个受控值，3 个候选保留待消歧",
+      "evidence": [
+        "../../content/ontology/README.md",
+        "../../tests/test_ontology.py"
+      ]
+    },
+    {
+      "id": "KG-003",
+      "status": "通过",
+      "commit": "3cd7ab5",
+      "scope": "契约 1.1 的独立实体键、关系方向和证据",
+      "evidence": [
+        "../../docs/kg-schema.md",
+        "../../tests/test_kg.py"
+      ]
+    },
+    {
+      "id": "KG-004",
+      "status": "通过",
+      "commit": "97c6020",
+      "scope": "独立图谱存储、事务、快照读取和备份",
+      "evidence": [
+        "../kg-004/handoff.md",
+        "../../tests/test_kg_store.py"
+      ]
+    },
+    {
+      "id": "KG-005",
+      "status": "通过",
+      "commit": "0fd3a2f",
+      "scope": "624 对来源，JP 纳入 528，排除 96，隔离 0",
+      "evidence": [
+        "../kg-005/handoff.md",
+        "../../tests/test_kg_lolibrary.py"
+      ]
+    },
+    {
+      "id": "KG-006",
+      "status": "通过",
+      "commit": "a477018",
+      "scope": "从空库构建、核验、回放，落库摘要相同",
+      "evidence": [
+        "../kg-006/handoff.md",
+        "../../tests/test_kg_build.py"
+      ]
+    },
+    {
+      "id": "KG-007",
+      "status": "通过",
+      "commit": "0509092",
+      "scope": "持久化查询三项各 50/50，另有 7 组本机对照",
+      "evidence": [
+        "../kg-007/results.jsonl",
+        "../../tests/test_kg_query.py"
+      ]
+    },
+    {
+      "id": "KG-008",
+      "status": "通过",
+      "commit": "63189b2",
+      "scope": "桌面与移动模拟各 10 个截图，真实与模拟用例通过",
+      "evidence": [
+        "../kg-008/handoff.md",
+        "../../scripts/smoke_knowledge.py"
+      ]
+    },
+    {
+      "id": "KG-009",
+      "status": "通过",
+      "commit": "17236b9",
+      "scope": "六类 50 题和旧版基线可复现，保留 10 道失败题",
+      "evidence": [
+        "../kg-009/results.jsonl",
+        "../../tests/test_graph_eval.py"
+      ]
+    },
+    {
+      "id": "KG-010",
+      "status": "通过",
+      "commit": "f731714",
+      "scope": "统计可重复，合成配色下降 25 个百分点，缺测独立标示",
+      "evidence": [
+        "quality.json",
+        "../../tests/test_graph_quality.py"
+      ]
+    }
+  ],
+  "environment": {
+    "os": "Windows 11 AMD64 10.0.26300",
+    "python": "3.13.12",
+    "sqlite": "3.51.1",
+    "ruff": "0.17.3",
+    "playwright": "1.63.0",
+    "edge": "159.0.4402.72",
+    "model": "BAAI/bge-small-zh-v1.5"
+  },
+  "version": "kg6-b85fb163861eeef241f97691ac990b8146f1ac8a344b8d58f6ece3da2824afa0",
+  "state_digest": "764f9caafd44a9841428c1af4aa92e8c3c54faf4562a1319ce831a9d42e67b6d",
+  "backup": "data/knowledge/backups/kg010-20261222/knowledge/graph.db",
+  "index_manifest_sha256": {
+    "own": "11933210198543cfdaf9736ab2bcb56afdad83022bd16e8b96d6428b3eeb25f2",
+    "real": "1ef9c7d9c81f9cd82c2b09558317a352b41b6d17f3b1302568b7d07a1880b45c"
+  },
+  "pytest": {
+    "passed": 813,
+    "warnings": 2,
+    "failed": 0
+  },
+  "ruff": {
+    "files": 7,
+    "passed": true
+  },
+  "legacy": {
+    "status": "未通过",
+    "exact": 40,
+    "path": 40,
+    "cite": 42,
+    "questions": 50,
+    "local_matched": 5,
+    "results_sha256": "9291f7de52b2208570fba19df30125c2037e4e9a8db41ad5282665356cc6f890"
+  },
+  "published": {
+    "status": "通过",
+    "statistics": "quality.json",
+    "local_matched": 7,
+    "local_total": 7,
+    "report_matches_archive": true
+  },
+  "ui": {
+    "status": "通过",
+    "screenshots": 20,
+    "matching_kg008_sha256": 16,
+    "selected_sha256": {
+      "1440-aline.png": "d9728abd1a756ff3080c10d9597bad5a0e3eeb73dc0efade6202573e23c5c4a3",
+      "1440-expired.png": "8d692ac44d487914545bc903f7ebe5e34ca0e366eb99c1cec42ba465d13e0321",
+      "1440-highlight.png": "ff605fb8a02baf606f10eb277e0cc8e57136a99e95db7a6461050e4bf6d19a57",
+      "1440-pink.png": "c95d674a3ad3421d65511841bdccbb4584545281c7bd1a7f6ff51a5b3849a34b",
+      "390-highlight.png": "20a66716e9361e71c4c7d6e5952a54af4a8ec9603ccbfe60bdeb98f25bb9c6c6",
+      "390-pink.png": "c8b059d685ef2b577f699e3ae873c64bf2cd1d6d4f0153747f50b68bbe1a6bcb",
+      "390-two.png": "4682c84dd74283b3d074e1aeba0450df8c21bab918d33df0dc7d948f26fea4a8"
+    }
+  },
+  "sample": {
+    "previous": "kg6-ce64b030ed85e526e5a7b499cfcb326aabadbafe0f75d82c2900ae67c0b9061a",
+    "current": "kg6-c9ddbfb8f910dd3117812719db2bf46f8286f5e19c003fbe16ded32707b46253",
+    "fields": [
+      {
+        "name": "colors",
+        "before": {
+          "count": 3,
+          "total": 4,
+          "rate": 0.75
+        },
+        "after": {
+          "count": 2,
+          "total": 4,
+          "rate": 0.5
+        },
+        "delta_pp": -25,
+        "counts": {
+          "lost": 1
+        },
+        "samples": [
+          {
+            "slug_sha256": "2e7d2c03a9507ae2",
+            "change": "lost"
+          }
+        ]
+      }
+    ]
+  },
+  "build_ms": {
+    "check": 122.8,
+    "build": 696.4,
+    "verify": 175.5,
+    "replay-rollback": 695.1,
+    "replay-verify": 175.1
+  },
+  "elapsed_seconds": {
+    "02-pytest": 36.115,
+    "04-legacy": 0.574,
+    "05-published": 2.066,
+    "06-quick": 53.906,
+    "07-terms": 20.167,
+    "08-browser": 14.76,
+    "09-quality": 0.543,
+    "10-repeat": 0.539
+  },
+  "gates": {
+    "quick": {
+      "enabled": true,
+      "passed": true,
+      "n": 12,
+      "skipped": 0,
+      "measured": {
+        "recall@1": 0.9166666666666666,
+        "cite@1": 0.9166666666666666,
+        "definition@1": 1
+      },
+      "thresholds": {
+        "recall@1": 0.66,
+        "cite@1": 0.75
+      },
+      "checks": [
+        {
+          "metric": "recall@1",
+          "value": 0.9166666666666666,
+          "threshold": 0.66,
+          "passed": true
+        },
+        {
+          "metric": "cite@1",
+          "value": 0.9166666666666666,
+          "threshold": 0.75,
+          "passed": true
+        }
+      ],
+      "failures": [
+        {
+          "item_id": "real-13",
+          "rank": 4,
+          "cite@1": 0,
+          "definition@1": "",
+          "definition_note": ""
+        }
+      ]
+    },
+    "terms": {
+      "enabled": true,
+      "passed": true,
+      "n": 13,
+      "skipped": 0,
+      "measured": {
+        "recall@1": 1,
+        "cite@1": 1,
+        "definition@1": 1
+      },
+      "thresholds": {
+        "recall@1": 0.85,
+        "definition@1": 0.9
+      },
+      "checks": [
+        {
+          "metric": "recall@1",
+          "value": 1,
+          "threshold": 0.85,
+          "passed": true
+        },
+        {
+          "metric": "definition@1",
+          "value": 1,
+          "threshold": 0.9,
+          "passed": true
+        }
+      ],
+      "failures": []
+    }
+  },
+  "unverified": [
+    "正式库两个不同数据版本间的质量趋势",
+    "生产部署与负载",
+    "实体手机及其他浏览器",
+    "开放式生成回答的忠实度",
+    "本次未重跑的历史 62 条定义专项",
+    "通用 HTTP 冒烟"
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "format": 1,
+  "technical": {
+    "mode": "full",
+    "scope": "JP",
+    "snapshot": "verified",
+    "inputs": "matched",
+    "history": "not_requested",
+    "version": "kg6-b85fb163861eeef241f97691ac990b8146f1ac8a344b8d58f6ece3da2824afa0",
+    "manifest": {
+      "format": 1,
+      "kg_version": "1.1",
+      "digest": "2161fa5a158a1e93b968ab5d40f74ee10464764bfcd82f701082ad14fe39a61e",
+      "references_digest": "fd71642430e067dcc97741ac3dad7c9a7917498fcc677101edb916a970d2deaa",
+      "ontology_digest": "7d24440574101a822dd8c551b424cacf17fb37913cba587684ddd376b86324e3",
+      "entities": 697,
+      "edges": 1190,
+      "evidence": {
+        "entities": 697,
+        "edges": 1190,
+        "fields": 7392,
+        "total": 9279
+      },
+      "field_status": {
+        "selected": 3323,
+        "confirmed": 1452,
+        "empty": 2602,
+        "conflict": 15
+      }
+    },
+    "products": {
+      "counts": {
+        "imported": 528,
+        "excluded": 96,
+        "quarantined": 0
+      },
+      "intersection": 624,
+      "warning_counts": {
+        "missing:measurements": 173,
+        "missing:product_number": 117,
+        "missing:original_price": 55,
+        "missing:colors": 26,
+        "missing:release_year": 2,
+        "conflict:product_number": 15
+      }
+    }
+  },
+  "inputs": {
+    "status": "checked",
+    "version": "kg6-b85fb163861eeef241f97691ac990b8146f1ac8a344b8d58f6ece3da2824afa0",
+    "files_sha256": {
+      "lolita_terms.json": "1e96c43e8a7b279559aa36e4bcab6235215b6dce5360c879102943a49e587a8a",
+      "sources.json": "5af58708c8d10ced5f9f39f4e326cae3a1fb369d065e68be33a4c85c99f97b47",
+      "style.json": "343579e61b02cf34d179d08445fb76354adfd177827aa594c7bbbd612b741470",
+      "fabric.json": "5240de0985278c8f5df96b9aee128e005196e0ab70fb64c0dfa5b01ab50f3870",
+      "motif.json": "c5d05c6f5419af34e9019a73ab230e4b4a5b07941feb20cb533ed41a52af997d",
+      "element.json": "ebf9e048a3aee31bf50018e4e3813fbb396e98d2effc1a4a1dd5450d10456226",
+      "brands.json": "32ac54be2177e7c4f89cda69af89509f7dfba7213ebf11cdcb05d6e0650be101",
+      "catalog.jsonl": "88c4fe21d605d071e65e511865b6704a7a6b5f7609729ab2d82fe8d876afef7d",
+      "details.jsonl": "03e430b613754acca44af127676c580b3886be5ba22fe9f421de70aeda24aa35"
+    },
+    "unresolved_ontology": {
+      "count": 3,
+      "total": 103,
+      "rate": 0.02912621359223301
+    },
+    "duplicate_rows": {
+      "catalog": {
+        "count": 0,
+        "total": 528,
+        "rate": 0.0
+      },
+      "details": {
+        "count": 0,
+        "total": 528,
+        "rate": 0.0
+      }
+    }
+  },
+  "content": {
+    "entities": {
+      "term": {
+        "count": 100,
+        "total": 697,
+        "rate": 0.14347202295552366
+      },
+      "brand": {
+        "count": 11,
+        "total": 697,
+        "rate": 0.015781922525107604
+      },
+      "category": {
+        "count": 24,
+        "total": 697,
+        "rate": 0.03443328550932568
+      },
+      "lolibrary": {
+        "count": 528,
+        "total": 697,
+        "rate": 0.757532281205165
+      },
+      "style": {
+        "count": 8,
+        "total": 697,
+        "rate": 0.011477761836441894
+      },
+      "fabric": {
+        "count": 9,
+        "total": 697,
+        "rate": 0.01291248206599713
+      },
+      "motif": {
+        "count": 8,
+        "total": 697,
+        "rate": 0.011477761836441894
+      },
+      "element": {
+        "count": 9,
+        "total": 697,
+        "rate": 0.01291248206599713
+      }
+    },
+    "edges": {
+      "对比": {
+        "count": 52,
+        "total": 1190,
+        "rate": 0.043697478991596636
+      },
+      "易混淆": {
+        "count": 19,
+        "total": 1190,
+        "rate": 0.015966386554621848
+      },
+      "搭配": {
+        "count": 7,
+        "total": 1190,
+        "rate": 0.0058823529411764705
+      },
+      "相关": {
+        "count": 38,
+        "total": 1190,
+        "rate": 0.031932773109243695
+      },
+      "类型": {
+        "count": 3,
+        "total": 1190,
+        "rate": 0.0025210084033613447
+      },
+      "属于": {
+        "count": 1,
+        "total": 1190,
+        "rate": 0.0008403361344537816
+      },
+      "参见": {
+        "count": 7,
+        "total": 1190,
+        "rate": 0.0058823529411764705
+      },
+      "指代": {
+        "count": 0,
+        "total": 1190,
+        "rate": 0.0
+      },
+      "指代设计元素": {
+        "count": 7,
+        "total": 1190,
+        "rate": 0.0058823529411764705
+      },
+      "记录品牌": {
+        "count": 528,
+        "total": 1190,
+        "rate": 0.4436974789915966
+      },
+      "记录品类": {
+        "count": 528,
+        "total": 1190,
+        "rate": 0.4436974789915966
+      }
+    },
+    "isolated": {
+      "count": 32,
+      "total": 697,
+      "rate": 0.04591104734576758
+    },
+    "isolated_by_kind": {
+      "term": {
+        "count": 5,
+        "total": 100,
+        "rate": 0.05
+      },
+      "brand": {
+        "count": 0,
+        "total": 11,
+        "rate": 0.0
+      },
+      "category": {
+        "count": 0,
+        "total": 24,
+        "rate": 0.0
+      },
+      "lolibrary": {
+        "count": 0,
+        "total": 528,
+        "rate": 0.0
+      },
+      "style": {
+        "count": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "fabric": {
+        "count": 9,
+        "total": 9,
+        "rate": 1.0
+      },
+      "motif": {
+        "count": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "element": {
+        "count": 2,
+        "total": 9,
+        "rate": 0.2222222222222222
+      }
+    },
+    "unresolved_aliases": {
+      "term": {
+        "count": 0,
+        "total": 273,
+        "rate": 0.0
+      },
+      "brand": {
+        "count": 0,
+        "total": 36,
+        "rate": 0.0
+      },
+      "category": {
+        "count": 0,
+        "total": 24,
+        "rate": 0.0
+      }
+    },
+    "sources": {
+      "entities": {
+        "count": 697,
+        "total": 697,
+        "rate": 1.0
+      },
+      "edges": {
+        "count": 1190,
+        "total": 1190,
+        "rate": 1.0
+      },
+      "selected": {
+        "count": 3323,
+        "total": 3323,
+        "rate": 1.0
+      },
+      "products": {
+        "count": 528,
+        "total": 528,
+        "rate": 1.0
+      }
+    },
+    "duplicate_products": {
+      "count": 0,
+      "total": 528,
+      "rate": 0.0
+    },
+    "fields": {
+      "title": {
+        "coverage": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        },
+        "missing": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        }
+      },
+      "url": {
+        "coverage": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        },
+        "missing": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        }
+      },
+      "brand": {
+        "coverage": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        },
+        "missing": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        }
+      },
+      "category": {
+        "coverage": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        },
+        "missing": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        }
+      },
+      "product_number": {
+        "coverage": {
+          "count": 411,
+          "total": 528,
+          "rate": 0.7784090909090909
+        },
+        "missing": {
+          "count": 117,
+          "total": 528,
+          "rate": 0.2215909090909091
+        }
+      },
+      "release_year": {
+        "coverage": {
+          "count": 526,
+          "total": 528,
+          "rate": 0.9962121212121212
+        },
+        "missing": {
+          "count": 2,
+          "total": 528,
+          "rate": 0.003787878787878788
+        }
+      },
+      "colors": {
+        "coverage": {
+          "count": 502,
+          "total": 528,
+          "rate": 0.9507575757575758
+        },
+        "missing": {
+          "count": 26,
+          "total": 528,
+          "rate": 0.04924242424242424
+        }
+      },
+      "original_price": {
+        "coverage": {
+          "count": 473,
+          "total": 528,
+          "rate": 0.8958333333333334
+        },
+        "missing": {
+          "count": 55,
+          "total": 528,
+          "rate": 0.10416666666666667
+        }
+      },
+      "measurements": {
+        "coverage": {
+          "count": 355,
+          "total": 528,
+          "rate": 0.6723484848484849
+        },
+        "missing": {
+          "count": 173,
+          "total": 528,
+          "rate": 0.32765151515151514
+        }
+      },
+      "style": {
+        "coverage": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        },
+        "missing": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        }
+      },
+      "fabric": {
+        "coverage": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        },
+        "missing": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        }
+      },
+      "motif": {
+        "coverage": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        },
+        "missing": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        }
+      },
+      "element": {
+        "coverage": {
+          "count": 0,
+          "total": 528,
+          "rate": 0.0
+        },
+        "missing": {
+          "count": 528,
+          "total": 528,
+          "rate": 1.0
+        }
+      }
+    }
+  },
+  "comparison": null,
+  "evaluation": {
+    "status": "passed",
+    "results_sha256": "de9b2b1b8357f06e38dc63d74e6532c16b3448057df684d795103f4c8b0e99ea",
+    "golden_sha256": "6a1071f2642fa4f3d77ce0a3f8274fb6fbaa5881ff666981c170cb7e9c7cc560",
+    "fixture_version": "kg6-0728344053cecaf22159ccb3f2d58156e979e9432cf7e510fa569632fec6c908",
+    "categories": {
+      "别名消歧": {
+        "total": 8,
+        "skipped": 0,
+        "exact": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "path": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "cite": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        }
+      },
+      "关系方向": {
+        "total": 8,
+        "skipped": 0,
+        "exact": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "path": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "cite": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        }
+      },
+      "多跳路径": {
+        "total": 10,
+        "skipped": 0,
+        "exact": {
+          "count": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "path": {
+          "count": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "cite": {
+          "count": 10,
+          "total": 10,
+          "rate": 1.0
+        }
+      },
+      "条件筛选": {
+        "total": 10,
+        "skipped": 0,
+        "exact": {
+          "count": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "path": {
+          "count": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "cite": {
+          "count": 10,
+          "total": 10,
+          "rate": 1.0
+        }
+      },
+      "发售版本": {
+        "total": 8,
+        "skipped": 0,
+        "exact": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "path": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        },
+        "cite": {
+          "count": 8,
+          "total": 8,
+          "rate": 1.0
+        }
+      },
+      "缺失与冲突": {
+        "total": 6,
+        "skipped": 0,
+        "exact": {
+          "count": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "path": {
+          "count": 6,
+          "total": 6,
+          "rate": 1.0
+        },
+        "cite": {
+          "count": 6,
+          "total": 6,
+          "rate": 1.0
+        }
+      }
+    },
+    "overall": {
+      "total": 50,
+      "skipped": 0,
+      "exact": {
+        "count": 50,
+        "total": 50,
+        "rate": 1.0
+      },
+      "path": {
+        "count": 50,
+        "total": 50,
+        "rate": 1.0
+      },
+      "cite": {
+        "count": 50,
+        "total": 50,
+        "rate": 1.0
+      }
+    },
+    "statuses": {
+      "ok": 50,
+      "mismatch": 0,
+      "unsupported": 0,
+      "missing_data": 0,
+      "no_result": 0,
+      "error": 0
+    },
+    "issues": {},
+    "critical": {
+      "extra_product": [],
+      "unexpected_attribute": [],
+      "missing_or_wrong_citation": []
+    }
+  }
+}

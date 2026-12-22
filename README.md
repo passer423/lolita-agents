@@ -408,4 +408,5 @@ curl http://127.0.0.1:8787/api/health
 [KG-004 图谱存储与恢复](docs/kg-storage.md) 说明独立 SQLite 库的整批发布、快照读取和回滚步骤。
 [KG-005 商品档案导入](docs/kg-lolibrary.md) 说明按 slug 对账、字段选取和合成样例。运行 `python -m app.agent.kg_lolibrary` 只读核对，附加 `--write` 写入本地独立商品图。
 [KG-006 离线整图构建](docs/kg-build.md) 在一次事务内发布词典、受控词表、商品档案和证据。先运行 `python -m app.agent.kg_build check`，核对清单后运行 `python -m app.agent.kg_build build` 和 `python -m app.agent.kg_build verify`。缺少本机商品数据时使用独立的 `--terms-only` 模式。
+[KG-010 质量统计](docs/kg-quality.md) 用 `python -m eval.graph_quality` 只读核验生效快照，输出 JSON 与 Markdown。用 `--previous` 对照历史版本，`--results` 复核 KG-009 逐题结果。见[十项验收、复现与回退](archive/kg-010/handoff.md)。
 [KG-002 四类受控词表](content/ontology/README.md) 列出标准 ID、来源和待消歧名称。运行 `python -m app.agent.ontology` 可校验数据并查看分类计数及冲突清单。
