@@ -129,7 +129,24 @@ class Snapshot:
     fields: list[ProductField]
 
 
+class ProductImportError(ValueError):
+    """区分商品对账失败和其他预检错误。"""
+
+
+@dataclass(frozen=True)
+class Inspection:
+    snapshot: Snapshot
+    vocabulary: ontology.Vocabulary
+    products: dict | None
+    source_digests: dict[Path, str]
+
+
 def prepare(app: AppSettings, *, terms_only: bool, scope: str) -> Snapshot:
+    return inspect_inputs(app, terms_only=terms_only, scope=scope).snapshot
+
+
+def inspect_inputs(app: AppSettings, *, terms_only: bool, scope: str) -> Inspection:
+    """在同一次预检中保留候选别名、原表重键等诊断，不改变 KG-006 的快照格式。"""
     before = _sources(app, terms_only)
     doc = _registry(terms.terms_path(app), "terms", _Term)
     dictionary = terms.parse_dictionary(doc, "terms/lolita_terms.json", strict=True)
@@ -141,10 +158,15 @@ def prepare(app: AppSettings, *, terms_only: bool, scope: str) -> Snapshot:
     edges = [*dictionary.edges, *vocab.edges]
     fields = []
     products = None
+    report = None
     if not terms_only:
         _registry(app.brands_path, "brands", _Brand)
-        batch = import_lolibrary(app, vocabulary=vocab)
-        products = _product_report(batch)
+        try:
+            batch = import_lolibrary(app, vocabulary=vocab)
+            products = _product_report(batch)
+        except ValueError as exc:
+            raise ProductImportError(str(exc)) from exc
+        report = batch.report
         nodes.extend(batch.entities)
         edges.extend(batch.edges)
         fields = batch.fields
@@ -186,4 +208,4 @@ def prepare(app: AppSettings, *, terms_only: bool, scope: str) -> Snapshot:
         "field_status": dict(Counter(f.status for f in fields)),
         "products": products,
     }
-    return Snapshot(manifest, nodes, edges, fields)
+    return Inspection(Snapshot(manifest, nodes, edges, fields), vocab, report, before)

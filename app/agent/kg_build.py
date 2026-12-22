@@ -26,7 +26,12 @@ def _version(payload: str) -> str:
     return "kg6-" + hashlib.sha256(payload.encode()).hexdigest()
 
 
-def _decode(payload: str, version: str, scope: str, mode: str) -> Snapshot:
+def encode_snapshot(data: Snapshot) -> tuple[str, str]:
+    payload = _CODEC.dump_json(data).decode()
+    return payload, _version(payload)
+
+
+def decode_snapshot(payload: str, version: str, scope: str, mode: str) -> Snapshot:
     if _version(payload) != version:
         raise ValueError(f"快照摘要与版本不符 {version}")
     data = _CODEC.validate_json(payload)
@@ -43,7 +48,7 @@ def active_snapshot(view: GraphReader, mode: str) -> Snapshot:
     if build is None:
         raise ValueError("尚无生效快照")
     payload = view.snapshot(build.version, verify_active=True)
-    data = _decode(payload, build.version, build.scope, mode)
+    data = decode_snapshot(payload, build.version, build.scope, mode)
     if build.digest != data.manifest["digest"]:
         raise ValueError("生效版本的输入摘要不符")
     return data
@@ -87,8 +92,7 @@ def run(action: str, app: AppSettings = settings, *, terms_only=False, version: 
     result = {"action": action, "database": str(store.path), "mode": mode}
     if action in ("check", "build"):
         data = prepare(app, terms_only=terms_only, scope=store.scope)
-        payload = _CODEC.dump_json(data).decode()
-        candidate = _version(payload)
+        payload, candidate = encode_snapshot(data)
         if version and candidate != version:
             raise ValueError(f"与预检版本不符，当前候选 {candidate}")
         version = candidate
@@ -111,7 +115,7 @@ def run(action: str, app: AppSettings = settings, *, terms_only=False, version: 
             old = None
             if previous:
                 try:
-                    old = _decode(view.snapshot(previous.version), previous.version, store.scope, mode)
+                    old = decode_snapshot(view.snapshot(previous.version), previous.version, store.scope, mode)
                 except ValueError:
                     result["warning"] = "原快照不可读，不报告版本差异"
         else:
@@ -126,7 +130,7 @@ def run(action: str, app: AppSettings = settings, *, terms_only=False, version: 
             }
 
     # 先验证将要保存的回放材料可以无损解码。回滚不读取当前工作区的源文件。
-    data = _decode(payload, version, store.scope, mode)
+    data = decode_snapshot(payload, version, store.scope, mode)
     build = store.publish(
         version,
         data.entities,
